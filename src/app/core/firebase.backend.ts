@@ -3,7 +3,11 @@ import type { Auth } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
 import { FirebaseSocial } from './firebase.social';
 import { Sessao } from './models';
-import { Cancelar, DocEstado, NuvemBackend, Usuario } from './sync';
+import { Cancelar, DocEstado, NuvemBackend, Provedor, Usuario } from './sync';
+
+const CHAVE_EMAIL = 'app-workout:email-login';
+
+const PROVEDORES: Record<string, Provedor> = { 'google.com': 'google', password: 'email' };
 
 interface Fb {
   auth: typeof import('firebase/auth');
@@ -40,7 +44,17 @@ export class FirebaseBackend implements NuvemBackend {
     // Conclui um login por redirecionamento, se houver (alguns navegadores bloqueiam o popup).
     void this.m.auth.getRedirectResult(this.auth).catch(erro);
     return this.m.auth.onAuthStateChanged(this.auth, (u) =>
-      cb(u ? { uid: u.uid, nome: u.displayName ?? '', email: u.email ?? '', foto: u.photoURL } : null),
+      cb(
+        u
+          ? {
+              uid: u.uid,
+              nome: u.displayName ?? '',
+              email: u.email ?? '',
+              foto: u.photoURL,
+              provedor: PROVEDORES[u.providerData[0]?.providerId ?? ''],
+            }
+          : null,
+      ),
     );
   }
 
@@ -57,6 +71,37 @@ export class FirebaseBackend implements NuvemBackend {
       }
       throw e;
     }
+  }
+
+  /** Manda por e-mail um link que entra direto na conta (cria a conta se for a primeira vez). */
+  async enviarLinkEmail(email: string): Promise<void> {
+    const url = new URL('entrar', document.baseURI).href;
+    await this.m.auth.sendSignInLinkToEmail(this.auth, email, { url, handleCodeInApp: true });
+    try {
+      localStorage.setItem(CHAVE_EMAIL, email);
+    } catch {
+      // sem armazenamento: o link só vale se for aberto de novo digitando o e-mail
+    }
+  }
+
+  /** Conclui a entrada se a página foi aberta pelo link do e-mail. Devolve false se não era um link. */
+  async concluirLinkEmail(): Promise<boolean> {
+    const { isSignInWithEmailLink, signInWithEmailLink } = this.m.auth;
+    if (!isSignInWithEmailLink(this.auth, location.href)) return false;
+    let email: string | null = null;
+    try {
+      email = localStorage.getItem(CHAVE_EMAIL);
+    } catch {
+      // ver abaixo
+    }
+    if (!email) throw Object.assign(new Error('sem e-mail guardado'), { code: 'app/email-link-outro-aparelho' });
+    await signInWithEmailLink(this.auth, email, location.href);
+    try {
+      localStorage.removeItem(CHAVE_EMAIL);
+    } catch {
+      // nada a limpar
+    }
+    return true;
   }
 
   sair(): Promise<void> {

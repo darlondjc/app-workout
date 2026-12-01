@@ -4,9 +4,10 @@ import type { FirebaseBackend } from './firebase.backend';
 import { MedalhasService } from './medalhas.service';
 import { PlanService } from './plan.service';
 import { SocialBackend } from './social';
-import { AlvoLocal, NuvemBackend, Sincronizador, StatusSync, Usuario } from './sync';
+import { AlvoLocal, NuvemBackend, Provedor, Sincronizador, StatusSync, Usuario } from './sync';
 
 const CHAVE_CONTA = 'app-workout:conta:v1';
+const CHAVE_ULTIMO = 'app-workout:ultimo-login';
 
 /** Login com Google e sincronização das fichas e treinos com a nuvem (Firebase). */
 @Injectable({ providedIn: 'root' })
@@ -20,6 +21,10 @@ export class CloudService {
   readonly online = signal(typeof navigator === 'undefined' ? true : navigator.onLine);
   readonly erro = signal('');
   readonly ocupado = signal(false);
+  /** Como a pessoa entrou da última vez neste aparelho (para o selo "Último login"). */
+  readonly ultimoLogin = signal<Provedor | null>(this.lerUltimo());
+  /** Verdadeiro depois de pedir o link por e-mail. */
+  readonly linkEnviado = signal(false);
 
   /** Disponível quando há alguém logado de verdade; a parte social começa daí. */
   readonly social = signal<{ uid: string; api: SocialBackend; nuvem: NuvemBackend } | null>(null);
@@ -77,11 +82,30 @@ export class CloudService {
   }
 
   async entrar(): Promise<void> {
+    await this.executar(async () => this.backend?.entrar());
+  }
+
+  /** Primeiro passo do login por e-mail: manda o link de acesso. */
+  async enviarLinkEmail(email: string): Promise<void> {
+    await this.executar(async () => {
+      await this.backend?.enviarLinkEmail(email.trim());
+      this.linkEnviado.set(true);
+    });
+  }
+
+  /** Se o app foi aberto pelo link do e-mail, conclui a entrada. */
+  async concluirLinkEmail(): Promise<void> {
+    await this.executar(async () => {
+      await this.backend?.concluirLinkEmail();
+    });
+  }
+
+  private async executar(acao: () => Promise<unknown>): Promise<void> {
     this.erro.set('');
     this.ocupado.set(true);
     try {
       await this.iniciar();
-      await this.backend?.entrar();
+      await acao();
     } catch (e) {
       const codigo = (e as { code?: string }).code ?? '';
       if (codigo !== 'auth/popup-closed-by-user' && codigo !== 'auth/cancelled-popup-request') {
@@ -133,6 +157,7 @@ export class CloudService {
       this.sinc = undefined;
     }
     this.usuario.set(u);
+    if (u?.provedor) this.guardarUltimo(u.provedor);
     this.pronto.set(true);
     this.resolverPronto();
     this.social.set(u && this.backend ? { uid: u.uid, api: this.backend.social(), nuvem: this.backend } : null);
@@ -154,10 +179,37 @@ export class CloudService {
         return 'Este endereço não está autorizado no Firebase. Adicione o domínio em Authentication → Configurações → Domínios autorizados.';
       case 'auth/network-request-failed':
         return 'Sem conexão. Tente de novo quando estiver online.';
+      case 'auth/invalid-email':
+        return 'Esse e-mail não parece certo. Confira e tente de novo.';
+      case 'app/email-link-outro-aparelho':
+        return 'Abra o link no mesmo aparelho e navegador em que você pediu, ou peça um novo link.';
+      case 'auth/invalid-action-code':
+      case 'auth/expired-action-code':
+        return 'Esse link já foi usado ou venceu. Peça um novo.';
+      case 'auth/operation-not-allowed':
+        return 'Esse jeito de entrar ainda não está ativo no Firebase.';
       case 'auth/popup-blocked':
         return 'O navegador bloqueou a janela de login. Libere pop-ups e tente de novo.';
       default:
         return 'Não foi possível concluir. Tente de novo.';
+    }
+  }
+
+  private lerUltimo(): Provedor | null {
+    try {
+      const v = localStorage.getItem(CHAVE_ULTIMO);
+      return v === 'google' || v === 'email' ? v : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private guardarUltimo(p: Provedor): void {
+    this.ultimoLogin.set(p);
+    try {
+      localStorage.setItem(CHAVE_ULTIMO, p);
+    } catch {
+      // sem armazenamento: o selo só aparece nesta sessão
     }
   }
 

@@ -1,5 +1,17 @@
 [
   {
+    "versao": "1.35.0",
+    "data": "2026-12-01",
+    "titulo": "Nova tela de entrada e abertura",
+    "itens": [
+      "A tela de login ganhou uma foto de academia e dois jeitos de entrar: Google e e-mail. Não há mais campo de senha nem abas de criar conta.",
+      "Quem já está na conta vê a mesma foto, com a logo, ao abrir o app.",
+      "Pelo e-mail, você recebe um link e entra direto. Se for a primeira vez, a conta é criada na hora.",
+      "O botão que você usou da última vez mostra o selo Último login.",
+      "Política de Privacidade e Termos de Uso ficam no rodapé da tela."
+    ]
+  },
+  {
     "versao": "1.34.0",
     "data": "2026-11-28",
     "titulo": "Tela Início mais enxuta",

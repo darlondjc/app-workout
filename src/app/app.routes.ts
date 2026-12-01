@@ -147,5 +147,17 @@ export const routes: Routes = [
     title: 'Entrar · App Workout',
     loadComponent: () => import('./pages/login').then((m) => m.Login),
   },
+  {
+    path: 'privacidade',
+    title: 'Política de Privacidade · App Workout',
+    data: { tipo: 'privacidade' },
+    loadComponent: () => import('./pages/legal').then((m) => m.Legal),
+  },
+  {
+    path: 'termos',
+    title: 'Termos de Uso · App Workout',
+    data: { tipo: 'termos' },
+    loadComponent: () => import('./pages/legal').then((m) => m.Legal),
+  },
   { path: '**', redirectTo: '' },
 ];

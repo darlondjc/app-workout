@@ -20,7 +20,11 @@ const orientacao = screen.orientation as (ScreenOrientation & { lock?: (o: strin
 orientacao?.lock?.('portrait')?.catch(() => undefined);
 
 bootstrapApplication(App, appConfig)
-  .then(() => requestAnimationFrame(() => setTimeout(esconderAbertura, 250)))
+  // Com a foto da abertura (conta lembrada), segura a tela um pouco mais para ela não piscar.
+  .then(() => {
+    const minimo = document.documentElement.hasAttribute('data-logado') ? 1000 : 250;
+    requestAnimationFrame(() => setTimeout(esconderAbertura, Math.max(250, minimo - performance.now())));
+  })
   .catch((err) => {
     console.error(err);
     esconderAbertura();
