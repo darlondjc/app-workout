@@ -88,7 +88,7 @@ describe('Login a partir de um link de convite', () => {
 });
 
 describe('Tela de login', () => {
-  async function abrir(ultimo: string | null) {
+  async function abrir(ultimo: string | null, porEmail = true) {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -110,6 +110,7 @@ describe('Tela de login', () => {
       ],
     });
     const f = TestBed.createComponent(Login);
+    f.componentRef.setInput('porEmail', porEmail);
     f.detectChanges();
     await f.whenStable();
     return f.nativeElement as HTMLElement;
@@ -122,6 +123,12 @@ describe('Tela de login', () => {
     expect(el.querySelector('input')).toBeNull();
     expect(el.textContent).toContain('Política de Privacidade');
     expect(el.textContent).not.toContain('Criar conta');
+  });
+
+  it('esconde o botão de e-mail enquanto o login por e-mail não está ativo', async () => {
+    const el = await abrir(null, false);
+    const botoes = Array.from(el.querySelectorAll('button')).map((b) => b.textContent?.trim());
+    expect(botoes).toEqual(['Continuar com Google']);
   });
 
   it('põe o selo Último login só no botão usado da última vez', async () => {

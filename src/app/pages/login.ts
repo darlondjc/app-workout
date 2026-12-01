@@ -1,8 +1,11 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CloudService } from '../core/cloud.service';
 import { Carregando } from '../core/spinner';
+
+/** Troque para true depois de ativar "Link por e-mail" em Authentication, no console do Firebase. */
+const LOGIN_POR_EMAIL = false;
 
 @Component({
   selector: 'app-login',
@@ -36,6 +39,7 @@ import { Carregando } from '../core/spinner';
             }
           </button>
 
+          @if (porEmail()) {
           <button type="button" class="botao email" [disabled]="nuvem.ocupado()" (click)="abrirEmail()">
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
               <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 6h18v12H3zM3 7l9 6 9-6"/>
@@ -45,6 +49,7 @@ import { Carregando } from '../core/spinner';
               <small class="selo">Último login</small>
             }
           </button>
+          }
         } @else if (nuvem.linkEnviado()) {
           <div class="passo" role="status">
             <h2>Veja seu e-mail</h2>
@@ -269,6 +274,7 @@ import { Carregando } from '../core/spinner';
 export class Login {
   protected readonly nuvem = inject(CloudService);
   private readonly router = inject(Router);
+  readonly porEmail = input(LOGIN_POR_EMAIL);
   protected readonly email = signal(false);
   protected readonly endereco = signal('');
 
