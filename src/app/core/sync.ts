@@ -1,11 +1,15 @@
 import { EstadoNuvem } from './plan.service';
 import { Sessao } from './models';
 
+export type Provedor = 'google' | 'apple' | 'email';
+
 export interface Usuario {
   uid: string;
   nome: string;
   email: string;
   foto: string | null;
+  /** Como a pessoa entrou (só preenchido ao vir do login). */
+  provedor?: Provedor;
 }
 
 /** Documento único com fichas, ficha ativa e treino em andamento. */

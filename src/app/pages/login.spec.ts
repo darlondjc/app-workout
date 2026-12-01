@@ -38,6 +38,10 @@ describe('Login a partir de um link de convite', () => {
             iniciar: () => Promise.resolve(),
             aguardarPronto: () => Promise.resolve(),
             entrar: () => Promise.resolve(),
+            concluirLinkEmail: () => Promise.resolve(),
+            enviarLinkEmail: () => Promise.resolve(),
+            ultimoLogin: signal<string | null>('google'),
+            linkEnviado: signal(false),
           },
         },
       ],
@@ -80,5 +84,57 @@ describe('Login a partir de um link de convite', () => {
     TestBed.tick();
     await harness.fixture.whenStable();
     expect(TestBed.inject(Router).url).toBe('/');
+  });
+});
+
+describe('Tela de login', () => {
+  async function abrir(ultimo: string | null) {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        {
+          provide: CloudService,
+          useValue: {
+            usuario: signal(null),
+            pronto: signal(true),
+            ocupado: signal(false),
+            erro: signal(''),
+            carregado: () => true,
+            iniciar: () => Promise.resolve(),
+            concluirLinkEmail: () => Promise.resolve(),
+            entrar: jasmine.createSpy('entrar').and.resolveTo(),
+            ultimoLogin: signal(ultimo),
+            linkEnviado: signal(false),
+          },
+        },
+      ],
+    });
+    const f = TestBed.createComponent(Login);
+    f.detectChanges();
+    await f.whenStable();
+    return f.nativeElement as HTMLElement;
+  }
+
+  it('mostra Apple, Google e e-mail, sem campo de senha nem abas', async () => {
+    const el = await abrir(null);
+    const botoes = Array.from(el.querySelectorAll('button')).map((b) => b.textContent?.trim());
+    expect(botoes).toEqual(['Continuar com Apple', 'Continuar com Google', 'Continuar com e-mail']);
+    expect(el.querySelector('input')).toBeNull();
+    expect(el.textContent).toContain('Política de Privacidade');
+    expect(el.textContent).not.toContain('Criar conta');
+  });
+
+  it('põe o selo Último login só no botão usado da última vez', async () => {
+    const el = await abrir('google');
+    const selos = el.querySelectorAll('.selo');
+    expect(selos.length).toBe(1);
+    expect(selos[0].closest('button')?.textContent).toContain('Google');
+  });
+
+  it('o e-mail abre um segundo passo com o campo', async () => {
+    const el = await abrir(null);
+    (el.querySelector('.email') as HTMLButtonElement).click();
+    TestBed.tick();
+    expect(el.querySelector('input[type=email]')).not.toBeNull();
   });
 });

@@ -76,7 +76,7 @@ export class App {
     // Se a sessão terminar (ou sair da conta), volta para a tela de login. Na abertura do app quem manda para o login é o
     // guard da rota, que guarda para onde a pessoa queria ir (um convite, por exemplo); por isso espera a primeira navegação.
     effect(() => {
-      if (this.nuvem.configurado && this.nuvem.pronto() && !this.nuvem.usuario() && this.router.navigated && !this.url().startsWith('/entrar')) {
+      if (this.nuvem.configurado && this.nuvem.pronto() && !this.nuvem.usuario() && this.router.navigated && !this.deEntrada()) {
         void this.router.navigateByUrl('/entrar', { replaceUrl: true });
       }
     });
@@ -93,15 +93,21 @@ export class App {
     });
   }
 
+  /** Telas abertas sem conta: login e os textos legais ligados a ele. */
+  private deEntrada(): boolean {
+    const u = this.url();
+    return u.startsWith('/entrar') || u.startsWith('/privacidade') || u.startsWith('/termos');
+  }
+
   /** Faixa "sem conexão": o treino continua funcionando e o que for feito sincroniza ao voltar. */
-  protected readonly mostrarOffline = computed(() => !this.nuvem.online() && !this.url().startsWith('/entrar'));
+  protected readonly mostrarOffline = computed(() => !this.nuvem.online() && !this.deEntrada());
 
   /** Não interrompe o treino em andamento com o aviso de atualização. */
-  protected readonly mostrarAviso = computed(() => !this.url().startsWith('/treino') && !this.url().startsWith('/entrar'));
+  protected readonly mostrarAviso = computed(() => !this.url().startsWith('/treino') && !this.deEntrada());
 
   /** A barra de abas some nas telas de foco (detalhe do exercício e treino). */
   protected readonly mostrarAbas = computed(() => {
     const u = this.url();
-    return !u.startsWith('/exercicio') && !u.startsWith('/treino') && !u.startsWith('/entrar');
+    return !u.startsWith('/exercicio') && !u.startsWith('/treino') && !this.deEntrada();
   });
 }

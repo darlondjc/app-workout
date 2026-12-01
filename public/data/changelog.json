@@ -1,5 +1,16 @@
 [
   {
+    "versao": "1.35.0",
+    "data": "2026-12-01",
+    "titulo": "Nova tela de entrada",
+    "itens": [
+      "A tela de login ganhou uma foto de academia e três jeitos de entrar: Apple, Google e e-mail. Não há mais campo de senha nem abas de criar conta.",
+      "Pelo e-mail, você recebe um link e entra direto. Se for a primeira vez, a conta é criada na hora.",
+      "O botão que você usou da última vez mostra o selo Último login.",
+      "Política de Privacidade e Termos de Uso ficam no rodapé da tela."
+    ]
+  },
+  {
     "versao": "1.34.0",
     "data": "2026-11-28",
     "titulo": "Tela Início mais enxuta",
