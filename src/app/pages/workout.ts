@@ -445,13 +445,20 @@ export class Workout {
     this.plans.andamento(this.id(), (a) => ({ ...a, indice: this.indice(), series: { ...a.series, [i]: base } }));
   }
 
+  /** Ao tocar no campo, seleciona o valor inteiro: o que for digitado substitui o que estava. */
+  protected selecionar(evento: Event): void {
+    const campo = evento.target as HTMLInputElement;
+    // O adiamento evita que o navegador (iOS, principalmente) desfaça a seleção ao posicionar o cursor.
+    setTimeout(() => campo.select(), 0);
+  }
+
   /** Ao mudar carga ou repetições de uma série, as de baixo que ainda não foram feitas ganham o mesmo valor. */
   protected editar(k: number, campo: 'carga' | 'reps', evento: Event, i = this.indice()): void {
     const v = (evento.target as HTMLInputElement).valueAsNumber;
     this.definirValor(k, campo, Number.isFinite(v) && v >= 0 ? v : 0, i);
   }
 
-  /** Botões − e +: mudam o valor da série k em `delta` (carga em passos de 2,5 kg; repetições de 1 em 1). */
+  /** Botões − e +: mudam o valor da série k em `delta` (carga e repetições de 1 em 1). */
   protected ajustar(k: number, campo: 'carga' | 'reps', delta: number, i = this.indice()): void {
     const atual = this.seriesDe(i)[k]?.[campo];
     if (atual === undefined) return;
