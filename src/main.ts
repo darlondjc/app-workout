@@ -22,7 +22,7 @@ orientacao?.lock?.('portrait')?.catch(() => undefined);
 bootstrapApplication(App, appConfig)
   // Com a foto da abertura (conta lembrada), segura a tela um pouco mais para ela não piscar.
   .then(() => {
-    const minimo = document.documentElement.hasAttribute('data-logado') ? 1000 : 250;
+    const minimo = document.documentElement.hasAttribute('data-logado') ? 2000 : 250;
     requestAnimationFrame(() => setTimeout(esconderAbertura, Math.max(250, minimo - performance.now())));
   })
   .catch((err) => {
