@@ -65,7 +65,7 @@
     #splash svg { width: 168px; height: 168px; animation: respirar 1.8s ease-in-out infinite; }
     #splash b { color: #cdeb3b; }
     /* Com conta lembrada, a abertura usa a foto e a logo da tela de login. */
-    #splash .logo-app { display: none; }
+    #splash .logo-app, #splash .carregando { display: none; }
     html[data-logado] #splash { justify-content: flex-end; gap: 12px; padding-bottom: 24dvh; background: #14171a; }
     html[data-logado] #splash::before {
       content: '';
@@ -86,11 +86,28 @@
       animation: entra 0.5s ease both;
     }
     html[data-logado] #splash .nome { position: relative; font-size: 32px; text-shadow: 0 2px 16px rgb(0 0 0 / 0.6); animation: entra 0.5s 0.1s ease both; }
+    html[data-logado] #splash .carregando {
+      display: block;
+      position: absolute;
+      bottom: calc(12dvh + env(safe-area-inset-bottom));
+      left: 50%;
+      width: 28px;
+      height: 28px;
+      margin-left: -14px;
+      box-sizing: border-box;
+      border: 3px solid rgb(255 255 255 / 0.18);
+      border-top-color: #cdeb3b;
+      border-radius: 50%;
+      animation: girar 0.9s linear infinite;
+    }
+    @keyframes girar { to { transform: rotate(360deg); } }
     @keyframes entra { from { opacity: 0; transform: translateY(8px); } }
+    @keyframes pulsar { 50% { opacity: 0.35; } }
     @keyframes respirar { 50% { transform: scale(1.06) rotate(-3deg); } }
     @media (prefers-reduced-motion: reduce) {
       #splash svg { animation: none; }
       #splash .logo-app, #splash .nome { animation: none !important; }
+      #splash .carregando { animation: pulsar 1.6s ease-in-out infinite !important; }
       #splash { transition: none; }
     }
   </style>
@@ -108,6 +125,7 @@
 </g></svg>
     <div class="logo-app"></div>
     <div class="nome">App <b>Workout</b></div>
+    <div class="carregando"></div>
   </div>
   <app-root></app-root>
   <noscript>Ative o JavaScript para usar o App Workout.</noscript>
