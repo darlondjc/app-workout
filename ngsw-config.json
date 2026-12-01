@@ -38,14 +38,11 @@
     }
   ],
   "appData": {
-    "versao": "1.35.0",
-    "titulo": "Nova tela de entrada e abertura",
+    "versao": "1.36.0",
+    "titulo": "Carga mais fácil de editar no treino",
     "novidades": [
-      "A tela de login ganhou uma foto de academia e dois jeitos de entrar: Google e e-mail. Não há mais campo de senha nem abas de criar conta.",
-      "Quem já está na conta vê a mesma foto, com a logo, ao abrir o app.",
-      "Pelo e-mail, você recebe um link e entra direto. Se for a primeira vez, a conta é criada na hora.",
-      "O botão que você usou da última vez mostra o selo Último login.",
-      "Política de Privacidade e Termos de Uso ficam no rodapé da tela."
+      "Ao tocar no campo de carga ou de repetições durante o treino, o valor fica todo selecionado: é só digitar por cima.",
+      "Os botões − e + da carga agora mudam de 1 em 1 kg (antes eram 2,5 kg)."
     ]
   }
 }

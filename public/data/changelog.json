@@ -1,5 +1,14 @@
 [
   {
+    "versao": "1.36.0",
+    "data": "2026-12-01",
+    "titulo": "Carga mais fácil de editar no treino",
+    "itens": [
+      "Ao tocar no campo de carga ou de repetições durante o treino, o valor fica todo selecionado: é só digitar por cima.",
+      "Os botões − e + da carga agora mudam de 1 em 1 kg (antes eram 2,5 kg)."
+    ]
+  },
+  {
     "versao": "1.35.0",
     "data": "2026-12-01",
     "titulo": "Nova tela de entrada e abertura",

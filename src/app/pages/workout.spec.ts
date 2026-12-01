@@ -199,10 +199,18 @@ describe('Workout — marcar séries em bloco', () => {
 
     it('− e + mudam a série em foco e copiam para as de baixo que ainda não foram feitas', () => {
       clicar(botaoAria('Aumentar carga'));
-      expect(valores()).toEqual(['10×22,5', '10×22,5', '10×22,5']);
+      expect(valores()).toEqual(['10×21', '10×21', '10×21']);
       clicar(botaoAria('Diminuir repetições'));
-      expect(valores()).toEqual(['9×22,5', '9×22,5', '9×22,5']);
-      expect(plans.emAndamento()?.series[0].map((x) => [x.reps, x.carga])).toEqual([[9, 22.5], [9, 22.5], [9, 22.5]]);
+      expect(valores()).toEqual(['9×21', '9×21', '9×21']);
+      expect(plans.emAndamento()?.series[0].map((x) => [x.reps, x.carga])).toEqual([[9, 21], [9, 21], [9, 21]]);
+    });
+
+    it('tocar no campo seleciona o valor inteiro para digitar por cima', async () => {
+      const campo = el().querySelector('input[aria-label^="Carga da série"]') as HTMLInputElement;
+      const selecionar = spyOn(campo, 'select');
+      campo.dispatchEvent(new Event('focus'));
+      await new Promise((r) => setTimeout(r, 5));
+      expect(selecionar).toHaveBeenCalled();
     });
 
     it('os valores nunca ficam abaixo de zero', () => {
@@ -834,9 +842,9 @@ describe('Workout — exercícios conjugados', () => {
   it('os botões − e + mudam repetições e carga do exercício da linha', () => {
     abrir(par());
     const botoes = [...el().querySelectorAll('.linha-par')[1].querySelectorAll('.vbox__btn')] as HTMLButtonElement[];
-    clicar(botoes[3]); // + carga de A2: 25 → 27,5
+    clicar(botoes[3]); // + carga de A2: 25 → 26
     clicar(botoes[0]); // − reps de A2: 12 → 11
-    expect(estado().series[1].map((s) => [s.reps, s.carga])).toEqual([[11, 27.5], [11, 27.5], [11, 27.5]]);
+    expect(estado().series[1].map((s) => [s.reps, s.carga])).toEqual([[11, 26], [11, 26], [11, 26]]);
     expect(estado().series[0]).toBeUndefined();
   });
 

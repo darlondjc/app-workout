@@ -159,20 +159,20 @@
                   <div class="vbox">
                     <button type="button" class="vbox__btn" [attr.aria-label]="'Diminuir ' + (itemDe(m)!.unidade === 'min' ? 'minutos' : 'repetições') + ' de ' + nomeDe(m)" (click)="ajustar(r.k, 'reps', -1, m)"><app-icon name="minus" [size]="13" [stroke]="2.6" /></button>
                     <div class="vbox__valor">
-                      <input class="valor" type="number" inputmode="numeric" min="0" [value]="sr.reps"
+                      <input class="valor" type="number" (focus)="selecionar($event)" inputmode="numeric" min="0" [value]="sr.reps"
                         [attr.aria-label]="(itemDe(m)!.unidade === 'min' ? 'Minutos' : 'Repetições') + ' de ' + nomeDe(m) + ' na rodada ' + r.n" (change)="editar(r.k, 'reps', $event, m)" />
                       <small>{{ itemDe(m)!.unidade === 'min' ? 'min' : 'reps' }}</small>
                     </div>
                     <button type="button" class="vbox__btn" [attr.aria-label]="'Aumentar ' + (itemDe(m)!.unidade === 'min' ? 'minutos' : 'repetições') + ' de ' + nomeDe(m)" (click)="ajustar(r.k, 'reps', 1, m)"><app-icon name="plus" [size]="13" [stroke]="2.6" /></button>
                   </div>
                   <div class="vbox">
-                    <button type="button" class="vbox__btn" [attr.aria-label]="'Diminuir carga de ' + nomeDe(m)" (click)="ajustar(r.k, 'carga', -2.5, m)"><app-icon name="minus" [size]="13" [stroke]="2.6" /></button>
+                    <button type="button" class="vbox__btn" [attr.aria-label]="'Diminuir carga de ' + nomeDe(m)" (click)="ajustar(r.k, 'carga', -1, m)"><app-icon name="minus" [size]="13" [stroke]="2.6" /></button>
                     <div class="vbox__valor">
-                      <input class="valor" type="number" inputmode="decimal" min="0" step="0.5" [value]="sr.carga"
+                      <input class="valor" type="number" (focus)="selecionar($event)" inputmode="decimal" min="0" step="0.5" [value]="sr.carga"
                         [attr.aria-label]="'Carga de ' + nomeDe(m) + ' na rodada ' + r.n + ' (kg)'" (change)="editar(r.k, 'carga', $event, m)" />
                       <small>kg</small>
                     </div>
-                    <button type="button" class="vbox__btn" [attr.aria-label]="'Aumentar carga de ' + nomeDe(m)" (click)="ajustar(r.k, 'carga', 2.5, m)"><app-icon name="plus" [size]="13" [stroke]="2.6" /></button>
+                    <button type="button" class="vbox__btn" [attr.aria-label]="'Aumentar carga de ' + nomeDe(m)" (click)="ajustar(r.k, 'carga', 1, m)"><app-icon name="plus" [size]="13" [stroke]="2.6" /></button>
                   </div>
                 } @else {
                   <span class="sem-par">sem par nesta rodada</span>
@@ -254,7 +254,7 @@
                 <span class="stp__rotulo">{{ it.unidade === 'min' ? 'Minutos' : 'Repetições' }}</span>
                 <div class="stp__linha">
                   <button type="button" class="stp__btn" [attr.aria-label]="'Diminuir ' + (it.unidade === 'min' ? 'minutos' : 'repetições')" (click)="ajustar(s.n - 1, 'reps', -1)"><app-icon name="minus" [size]="16" [stroke]="2.6" /></button>
-                  <input class="valor valor--grande" type="number" inputmode="numeric" min="0" [value]="s.reps"
+                  <input class="valor valor--grande" type="number" (focus)="selecionar($event)" inputmode="numeric" min="0" [value]="s.reps"
                     [attr.aria-label]="(it.unidade === 'min' ? 'Minutos' : 'Repetições') + ' da série ' + s.n" (change)="editar(s.n - 1, 'reps', $event)" />
                   <button type="button" class="stp__btn" [attr.aria-label]="'Aumentar ' + (it.unidade === 'min' ? 'minutos' : 'repetições')" (click)="ajustar(s.n - 1, 'reps', 1)"><app-icon name="plus" [size]="16" [stroke]="2.6" /></button>
                 </div>
@@ -263,10 +263,10 @@
               <div class="stp">
                 <span class="stp__rotulo">Carga (kg)</span>
                 <div class="stp__linha">
-                  <button type="button" class="stp__btn" aria-label="Diminuir carga" (click)="ajustar(s.n - 1, 'carga', -2.5)"><app-icon name="minus" [size]="16" [stroke]="2.6" /></button>
-                  <input class="valor valor--grande" type="number" inputmode="decimal" min="0" step="0.5" [value]="s.carga"
+                  <button type="button" class="stp__btn" aria-label="Diminuir carga" (click)="ajustar(s.n - 1, 'carga', -1)"><app-icon name="minus" [size]="16" [stroke]="2.6" /></button>
+                  <input class="valor valor--grande" type="number" (focus)="selecionar($event)" inputmode="decimal" min="0" step="0.5" [value]="s.carga"
                     [attr.aria-label]="'Carga da série ' + s.n + ' (kg)'" (change)="editar(s.n - 1, 'carga', $event)" />
-                  <button type="button" class="stp__btn" aria-label="Aumentar carga" (click)="ajustar(s.n - 1, 'carga', 2.5)"><app-icon name="plus" [size]="16" [stroke]="2.6" /></button>
+                  <button type="button" class="stp__btn" aria-label="Aumentar carga" (click)="ajustar(s.n - 1, 'carga', 1)"><app-icon name="plus" [size]="16" [stroke]="2.6" /></button>
                 </div>
                 <span class="stp__dica">{{ dica(indice(), s.n - 1, 'carga') ? 'Última vez: ' + dica(indice(), s.n - 1, 'carga') : ' ' }}</span>
               </div>
