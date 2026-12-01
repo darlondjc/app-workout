@@ -81,8 +81,8 @@ export class CloudService {
     return this.iniciando;
   }
 
-  async entrar(qual: 'google' | 'apple' = 'google'): Promise<void> {
-    await this.executar(async () => this.backend?.entrar(qual));
+  async entrar(): Promise<void> {
+    await this.executar(async () => this.backend?.entrar());
   }
 
   /** Primeiro passo do login por e-mail: manda o link de acesso. */
@@ -198,7 +198,7 @@ export class CloudService {
   private lerUltimo(): Provedor | null {
     try {
       const v = localStorage.getItem(CHAVE_ULTIMO);
-      return v === 'google' || v === 'apple' || v === 'email' ? v : null;
+      return v === 'google' || v === 'email' ? v : null;
     } catch {
       return null;
     }

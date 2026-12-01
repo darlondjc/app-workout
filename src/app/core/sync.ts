@@ -1,7 +1,7 @@
 import { EstadoNuvem } from './plan.service';
 import { Sessao } from './models';
 
-export type Provedor = 'google' | 'apple' | 'email';
+export type Provedor = 'google' | 'email';
 
 export interface Usuario {
   uid: string;

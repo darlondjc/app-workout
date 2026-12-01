@@ -23,17 +23,7 @@ import { Carregando } from '../core/spinner';
         @if (!nuvem.pronto()) {
           <app-carregando texto="Verificando conta…" />
         } @else if (!email()) {
-          <button type="button" class="botao apple" [disabled]="nuvem.ocupado()" (click)="nuvem.entrar('apple')">
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-              <path fill="currentColor" d="M16.37 1.43c0 1.14-.42 2.2-1.12 2.98-.76.84-1.99 1.5-3.03 1.42-.13-1.1.4-2.24 1.08-2.97.76-.82 2.07-1.43 3.07-1.43zm3.9 16.2c-.55 1.26-.82 1.82-1.52 2.93-.99 1.55-2.38 3.48-4.1 3.5-1.53.01-1.93-1-4.01-.99-2.08.01-2.52 1.01-4.05.99-1.72-.02-3.04-1.76-4.03-3.31C-.2 16.5-.5 11.4 1.7 8.46c1.56-2.08 4.03-3.3 6.35-3.3 2.36 0 3.84 1.01 5.79 1.01 1.89 0 3.04-1.01 5.77-1.01 2.06 0 4.24 1.12 5.8 3.06-5.1 2.8-4.27 10.1-.14 10.31z" transform="translate(0 -.5) scale(.96)"/>
-            </svg>
-            <span>Continuar com Apple</span>
-            @if (nuvem.ultimoLogin() === 'apple') {
-              <small class="selo">Último login</small>
-            }
-          </button>
-
-          <button type="button" class="botao google" [disabled]="nuvem.ocupado()" (click)="nuvem.entrar('google')">
+          <button type="button" class="botao google" [disabled]="nuvem.ocupado()" (click)="nuvem.entrar()">
             <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true">
               <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/>
               <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/>
@@ -190,14 +180,6 @@ import { Carregando } from '../core/spinner';
     input:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
-    }
-    .apple {
-      background: #000;
-      color: #fff;
-      border-color: rgb(255 255 255 / 0.28);
-    }
-    .apple:hover:not(:disabled) {
-      background: #1a1a1a;
     }
     .google {
       background: #fff;

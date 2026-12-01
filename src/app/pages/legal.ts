@@ -6,7 +6,7 @@ const TEXTOS = {
     titulo: 'Política de Privacidade',
     itens: [
       'Suas fichas e treinos ficam no seu aparelho. Se você entrar na conta, eles também são guardados na nuvem para voltar em qualquer aparelho.',
-      'Guardamos o nome, o e-mail e a foto que o Apple, o Google ou o e-mail informam ao entrar, e o que você registra no app (fichas, treinos, peso e fotos de treino).',
+      'Guardamos o nome, o e-mail e a foto que o Google ou o e-mail informam ao entrar, e o que você registra no app (fichas, treinos, peso e fotos de treino).',
       'Só quem está nos seus grupos vê o que você compartilha. Não vendemos seus dados nem usamos anúncios.',
       'Para apagar sua conta e seus dados, fale com a gente pelo contato do app.',
     ],

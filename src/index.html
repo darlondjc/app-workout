@@ -64,9 +64,33 @@
     #splash.saindo { opacity: 0; pointer-events: none; }
     #splash svg { width: 168px; height: 168px; animation: respirar 1.8s ease-in-out infinite; }
     #splash b { color: #cdeb3b; }
+    /* Com conta lembrada, a abertura usa a foto e a logo da tela de login. */
+    #splash .logo-app { display: none; }
+    html[data-logado] #splash { justify-content: flex-end; gap: 12px; padding-bottom: 24dvh; background: #14171a; }
+    html[data-logado] #splash::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 70dvh;
+      background: linear-gradient(to bottom, transparent 40%, #14171a 100%), url('login/arte.webp') center top / cover no-repeat;
+    }
+    html[data-logado] #splash svg { display: none; }
+    html[data-logado] #splash .logo-app {
+      display: block;
+      position: relative;
+      width: 88px;
+      height: 88px;
+      border-radius: 20px;
+      background: url('icons/icon-192x192.png') center / cover;
+      box-shadow: 0 8px 28px rgb(0 0 0 / 0.45);
+      animation: entra 0.5s ease both;
+    }
+    html[data-logado] #splash .nome { position: relative; font-size: 32px; text-shadow: 0 2px 16px rgb(0 0 0 / 0.6); animation: entra 0.5s 0.1s ease both; }
+    @keyframes entra { from { opacity: 0; transform: translateY(8px); } }
     @keyframes respirar { 50% { transform: scale(1.06) rotate(-3deg); } }
     @media (prefers-reduced-motion: reduce) {
       #splash svg { animation: none; }
+      #splash .logo-app, #splash .nome { animation: none !important; }
       #splash { transition: none; }
     }
   </style>
@@ -82,7 +106,8 @@
   </g>
   <use href="#lado" transform="scale(-1 1)"/>
 </g></svg>
-    <div>App <b>Workout</b></div>
+    <div class="logo-app"></div>
+    <div class="nome">App <b>Workout</b></div>
   </div>
   <app-root></app-root>
   <noscript>Ative o JavaScript para usar o App Workout.</noscript>

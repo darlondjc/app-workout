@@ -115,10 +115,10 @@ describe('Tela de login', () => {
     return f.nativeElement as HTMLElement;
   }
 
-  it('mostra Apple, Google e e-mail, sem campo de senha nem abas', async () => {
+  it('mostra Google e e-mail, sem campo de senha nem abas', async () => {
     const el = await abrir(null);
     const botoes = Array.from(el.querySelectorAll('button')).map((b) => b.textContent?.trim());
-    expect(botoes).toEqual(['Continuar com Apple', 'Continuar com Google', 'Continuar com e-mail']);
+    expect(botoes).toEqual(['Continuar com Google', 'Continuar com e-mail']);
     expect(el.querySelector('input')).toBeNull();
     expect(el.textContent).toContain('Política de Privacidade');
     expect(el.textContent).not.toContain('Criar conta');

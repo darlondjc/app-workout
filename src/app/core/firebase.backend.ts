@@ -7,7 +7,7 @@ import { Cancelar, DocEstado, NuvemBackend, Provedor, Usuario } from './sync';
 
 const CHAVE_EMAIL = 'app-workout:email-login';
 
-const PROVEDORES: Record<string, Provedor> = { 'google.com': 'google', 'apple.com': 'apple', password: 'email' };
+const PROVEDORES: Record<string, Provedor> = { 'google.com': 'google', password: 'email' };
 
 interface Fb {
   auth: typeof import('firebase/auth');
@@ -58,10 +58,9 @@ export class FirebaseBackend implements NuvemBackend {
     );
   }
 
-  async entrar(qual: 'google' | 'apple' = 'google'): Promise<void> {
-    const { GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect } = this.m.auth;
-    const provedor = qual === 'apple' ? new OAuthProvider('apple.com') : new GoogleAuthProvider();
-    if (qual === 'apple') provedor.addScope('email');
+  async entrar(): Promise<void> {
+    const { GoogleAuthProvider, signInWithPopup, signInWithRedirect } = this.m.auth;
+    const provedor = new GoogleAuthProvider();
     try {
       await signInWithPopup(this.auth, provedor);
     } catch (e) {
