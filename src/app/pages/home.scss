@@ -49,6 +49,13 @@
   border-color: var(--ink);
   color: var(--accent);
 }
+.dia.varios {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink-bg);
+  font-weight: 700;
+  font-size: 15px;
+}
 .semana--meta {
   padding: 12px 8px;
   border-radius: 20px;
