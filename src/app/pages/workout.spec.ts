@@ -16,7 +16,7 @@ describe('Workout — marcar séries em bloco', () => {
 
   const el = () => fixture.nativeElement as HTMLElement;
   const botao = (texto: string) =>
-    [...el().querySelectorAll('button')].find((b) => b.textContent?.replace(/\s+/g, ' ').trim() === texto) as HTMLButtonElement | undefined;
+    [...el().querySelectorAll('button')].find((b) => b.textContent?.replace(/\s+/g, ' ').trim() === texto || b.getAttribute('aria-label') === texto) as HTMLButtonElement | undefined;
   const celulas = () => [...el().querySelectorAll('.celula')] as HTMLButtonElement[];
   const feitas = () => celulas().filter((c) => c.classList.contains('celula--feita')).length;
   const valores = () => celulas().map((c) => c.querySelector('b')!.textContent!.trim());
@@ -705,7 +705,7 @@ describe('Workout — exercícios conjugados', () => {
   const proximo = () => clicar(el().querySelector('.proximo'));
   const anterior = () => clicar(el().querySelector('.anterior'));
   const botao = (texto: string) =>
-    [...el().querySelectorAll('button')].find((b) => b.textContent?.replace(/\s+/g, ' ').trim() === texto) as HTMLButtonElement | undefined;
+    [...el().querySelectorAll('button')].find((b) => b.textContent?.replace(/\s+/g, ' ').trim() === texto || b.getAttribute('aria-label') === texto) as HTMLButtonElement | undefined;
   const clicar = (e: Element | null | undefined) => {
     (e as HTMLElement).click();
     fixture.detectChanges();

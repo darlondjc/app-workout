@@ -22,7 +22,7 @@ import { AtividadeRegistro, ItemFicha, Sessao } from '../core/models';
 import { ToastService } from '../core/toast.service';
 import { caloriasDaSessao, kcalNumero } from '../core/calorias';
 import { PesoService } from '../core/peso.service';
-import { recordesDaSessao, treinosNaSemana, volumeSessao } from '../core/stats';
+import { recordesDaSessao, treinosNaSemana, treinosPorDia, volumeSessao } from '../core/stats';
 
 /** Quantas medalhas aparecem no quadro da tela inicial. */
 const MEDALHAS_NA_INICIAL = 6;
@@ -84,21 +84,23 @@ export class Home {
   })();
 
   protected readonly semana = computed(() => {
-    const feitos = new Set(this.plans.historico().map((s) => s.data));
+    const porDia = treinosPorDia(this.plans.historico());
     const hoje = dataLocal(this.agora);
     const diaDaSemana = (this.agora.getDay() + 6) % 7; // segunda = 0
     return LETRAS.map((letra, i) => {
       const d = new Date(this.agora);
       d.setDate(this.agora.getDate() - diaDaSemana + i);
       const data = dataLocal(d);
-      const feito = feitos.has(data);
+      const total = porDia.get(data) ?? 0;
+      const feito = total > 0;
       const ehHoje = data === hoje;
       return {
         letra,
         data,
         feito,
+        total,
         hoje: ehHoje,
-        descricao: `${DIAS[i]}${ehHoje ? ' (hoje)' : ''}: ${feito ? 'treino feito' : 'sem treino'}`,
+        descricao: `${DIAS[i]}${ehHoje ? ' (hoje)' : ''}: ${total > 1 ? `${total} treinos feitos` : feito ? 'treino feito' : 'sem treino'}`,
       };
     });
   });

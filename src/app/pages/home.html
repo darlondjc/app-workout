@@ -22,8 +22,10 @@
     @for (d of semana(); track d.data) {
       <li>
         <span class="apoio" aria-hidden="true">{{ d.letra }}</span>
-        <span class="dia" [class.feito]="d.feito" [class.hoje]="d.hoje" aria-hidden="true">
-          @if (d.feito) {
+        <span class="dia" [class.feito]="d.feito" [class.varios]="d.total > 1" [class.hoje]="d.hoje" aria-hidden="true">
+          @if (d.total > 1) {
+            {{ d.total }}
+          } @else if (d.feito) {
             <app-icon name="check" [size]="16" [stroke]="3" />
           }
         </span>
