@@ -543,11 +543,11 @@ button.ver {
   min-height: 44px;
 }
 .linha-descanso .descanso__rotulo {
-  font-size: 10.5px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .linha-descanso .tempo {
-  font-size: 14px;
+  font-size: 18px;
 }
 @media (max-width: 400px) {
   .linha-descanso .descanso {
@@ -555,10 +555,10 @@ button.ver {
     gap: 4px;
   }
   .linha-descanso .descanso__rotulo {
-    font-size: 10px;
+    font-size: 11px;
   }
   .linha-descanso .tempo {
-    font-size: 12.5px;
+    font-size: 16px;
   }
 }
 .descanso__rotulo {
