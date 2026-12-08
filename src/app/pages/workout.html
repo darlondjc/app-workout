@@ -307,7 +307,10 @@
           @if (series().length > 1) {
             <div class="descanso" role="timer" aria-live="off">
               <p class="descanso__rotulo">Descanso</p>
-              <p class="tempo" [class.estourou]="estourou()">{{ tempo() }}</p>
+              <button type="button" class="descanso__pausa" [disabled]="!descansando()" [attr.aria-label]="descansoPausado() ? 'Retomar descanso' : 'Pausar descanso'" (click)="alternarPausaDescanso()">
+                <app-icon [name]="descansoPausado() ? 'play' : 'pause'" [size]="14" [stroke]="2.6" />
+              </button>
+              <p class="tempo" [class.estourou]="estourou()" [class.tempo--pausado]="descansoPausado()">{{ tempo() }}</p>
             </div>
           }
         </div>

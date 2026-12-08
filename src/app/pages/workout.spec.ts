@@ -274,6 +274,22 @@ describe('Workout — marcar séries em bloco', () => {
         expect(tempoEl.textContent!.trim()).toBe('01:08');
       });
 
+      it('o botão de pausa para o cronômetro de descanso e, ao retomar, o tempo parado não conta', () => {
+        const tempoEl = () => el().querySelector('.descanso .tempo')!.textContent!.trim();
+        expect(el().querySelector('.descanso__pausa')).not.toBeNull();
+        clicar(ok());
+        jasmine.clock().tick(10000);
+        fixture.detectChanges();
+        clicar(botao('Pausar descanso'));
+        jasmine.clock().tick(30000);
+        fixture.detectChanges();
+        expect(tempoEl()).toBe('00:10');
+        clicar(botao('Retomar descanso'));
+        jasmine.clock().tick(5000);
+        fixture.detectChanges();
+        expect(tempoEl()).toBe('00:15');
+      });
+
       it('com uma série só (como o cardio) não há cronômetro', () => {
         clicar(botao('Tirar série'));
         clicar(botao('Tirar série'));
