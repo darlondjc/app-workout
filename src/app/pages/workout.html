@@ -206,7 +206,10 @@
           <div class="exercicio__texto">
             <h1 [appTituloEmDuasLinhas]="nome()">{{ nome() }}</h1>
             <div class="ver-linha">
-              <a class="ver" [routerLink]="['/exercicio', it.exerciseId]" [queryParams]="{ ficha: f.id, treino: 1 }">Ver instruções <app-icon name="chevron" [size]="14" [stroke]="2.6" /></a>
+              <button type="button" class="ver" aria-haspopup="dialog" (click)="abrirNotas()">
+                <app-icon name="clipboard" [size]="14" [stroke]="2.4" />
+                {{ notaExercicio() || notaTreino() ? 'Editar nota' : 'Nota' }}
+              </button>
               @if (ultimasSeries().length > 0) {
                 <button type="button" class="ver" aria-haspopup="dialog" (click)="verUltimo.set(indice())">Último treino</button>
               }
@@ -243,11 +246,19 @@
 
         @if (foco() < 0) {
           <ng-container *ngTemplateOutlet="concluidoTpl" />
+          <button type="button" class="todos__botao todos__botao--mini" (click)="marcarTodos()">
+            <app-icon name="check" [size]="14" [stroke]="3" />
+            Desmarcar todos
+          </button>
         } @else {
           @let s = series()[foco()];
           <section class="foco" aria-label="Série em foco">
             <div class="foco__topo">
               <span class="foco__rotulo">Série {{ s.n }} de {{ series().length }}</span>
+              <button type="button" class="todos__botao todos__botao--mini" (click)="marcarTodos()">
+                <app-icon name="check" [size]="14" [stroke]="3" />
+                {{ feitas() === series().length ? 'Desmarcar todos' : 'Marcar todos' }}
+              </button>
             </div>
             <div class="passos">
               <div class="stp">
@@ -299,17 +310,6 @@
               <p class="tempo" [class.estourou]="estourou()">{{ tempo() }}</p>
             </div>
           }
-        </div>
-
-        <div class="acoes">
-          <button type="button" class="todos__botao" aria-haspopup="dialog" (click)="abrirNotas()">
-            <app-icon name="clipboard" [size]="14" [stroke]="2.4" />
-            {{ notaExercicio() || notaTreino() ? 'Editar notas' : 'Adicionar nota' }}
-          </button>
-          <button type="button" class="todos__botao" (click)="marcarTodos()">
-            <app-icon name="check" [size]="14" [stroke]="3" />
-            {{ feitas() === series().length ? 'Desmarcar todos' : 'Marcar todos' }}
-          </button>
         </div>
       }
 

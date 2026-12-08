@@ -585,7 +585,7 @@ describe('Workout — marcar séries em bloco', () => {
   });
 
   describe('notas', () => {
-    const abrir = () => clicar(botao('Adicionar nota') ?? botao('Editar notas'));
+    const abrir = () => clicar(botao('Nota') ?? botao('Editar nota'));
     const campos = () => [...el().querySelectorAll('app-dialogo textarea')] as HTMLTextAreaElement[];
     const digitar = (campo: HTMLTextAreaElement, valor: string) => {
       campo.value = valor;
@@ -594,7 +594,7 @@ describe('Workout — marcar séries em bloco', () => {
     };
 
     it('começa sem notas e oferece adicionar', () => {
-      expect(botao('Adicionar nota')).toBeDefined();
+      expect(botao('Nota')).toBeDefined();
       expect(el().querySelector('.nota-fixa')).toBeNull();
     });
 
@@ -608,7 +608,7 @@ describe('Workout — marcar séries em bloco', () => {
       expect(plans.emAndamento()?.nota).toBe('ombro incomodando');
       const fixas = [...el().querySelectorAll('.nota-fixa')].map((n) => n.textContent?.replace(/\s+/g, ' ').trim());
       expect(fixas).toEqual(['Nota banco na posição 4', 'Hoje ombro incomodando']);
-      expect(botao('Editar notas')).toBeDefined();
+      expect(botao('Editar nota')).toBeDefined();
     });
 
     it('apagar o texto remove a nota', () => {

@@ -338,7 +338,7 @@ button.ver {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 20px;
+  min-height: 34px;
 }
 .foco__rotulo {
   font-size: 12px;
@@ -467,11 +467,6 @@ button.ver {
   background: var(--dark2);
   color: #fff;
 }
-.acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 .todos__botao {
   display: inline-flex;
   align-items: center;
@@ -487,6 +482,10 @@ button.ver {
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
+}
+.todos__botao--mini {
+  min-height: 34px;
+  padding: 0 12px;
 }
 .todos__botao:disabled {
   opacity: 0.4;
