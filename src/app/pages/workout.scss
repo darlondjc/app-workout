@@ -121,9 +121,12 @@
 .foto {
   position: relative;
   flex: none;
-  width: 92px;
-  height: 92px;
-  border-radius: 18px;
+  width: 112px;
+  aspect-ratio: 3 / 2;
+  box-sizing: border-box;
+  align-self: center;
+  border: 3px solid #fff;
+  border-radius: 14px;
   overflow: hidden;
 }
 /* A lupa só indica que tocar na imagem abre os detalhes do exercício. */
@@ -150,7 +153,7 @@ h1 {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 44px;
+  min-height: 34px;
   padding: 0 8px 0 12px;
   border-radius: 999px;
   background: rgba(200, 236, 58, 0.14);
