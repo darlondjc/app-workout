@@ -12,6 +12,7 @@ export type IconName =
   | 'chevron'
   | 'check'
   | 'play'
+  | 'pause'
   | 'up'
   | 'down'
   | 'settings'
@@ -135,6 +136,9 @@ export type IconName =
         }
         @case ('play') {
           <path d="M7 4.5v15l12-7.5z" fill="currentColor" />
+        }
+        @case ('pause') {
+          <path d="M8 5v14M16 5v14" />
         }
         @case ('up') {
           <path d="M6 15l6-6 6 6" />

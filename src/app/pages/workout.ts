@@ -77,6 +77,9 @@ export class Workout {
     return (p ? this.itemDe(p.b)?.descanso : this.item()?.descanso) || 60;
   });
   private descansoDesde = 0;
+  /** Cronômetro de descanso parado pela pessoa (botão de pausa). */
+  protected readonly descansoPausado = signal(false);
+  private descansoPausadoEm = 0;
   protected readonly confirmandoSaida = signal(false);
   /** Série (ou rodada) escolhida na faixa para editar; sem escolha, a em foco é a primeira que falta. */
   protected readonly serieEscolhida = signal<number | null>(null);
@@ -331,7 +334,7 @@ export class Workout {
     inject(DestroyRef).onDestroy(() => {
       // Saiu com o treino ainda em andamento (pausa, ou ver as instruções de um exercício): guarda o cronômetro para retomar.
       if (this.descansando() && this.estado()) {
-        const descanso = { decorrido: (Date.now() - this.descansoDesde) / 1000, limite: this.limiteAtivo(), saiuEm: Date.now(), pausado: this.pausado };
+        const descanso = { decorrido: this.decorrido(), limite: this.limiteAtivo(), saiuEm: Date.now(), pausado: this.pausado || this.descansoPausado() };
         this.plans.andamento(this.id(), (a) => ({ ...a, descanso }));
       }
       this.pararDescanso();
@@ -566,7 +569,7 @@ export class Workout {
     if (!it) return;
     const ficouFeita = !this.series()[k].feita;
     // O descanso desta série é o tempo corrido desde a anterior; sem timer rodando (primeira série), não há o que guardar.
-    const descanso = ficouFeita && this.descansando() ? Math.round((Date.now() - this.descansoDesde) / 1000) : undefined;
+    const descanso = ficouFeita && this.descansando() ? Math.round(this.decorrido()) : undefined;
     const ultimaDoExercicio = ficouFeita && this.feitas() + 1 === this.series().length;
     this.serieEscolhida.set(null);
     this.gravarSerie(this.indice(), k, { feita: ficouFeita, descanso });
@@ -585,7 +588,7 @@ export class Workout {
     if (!p || !rodada) return;
     const marcar = !rodada.feita;
     this.serieEscolhida.set(null);
-    const descanso = marcar && this.descansando() ? Math.round((Date.now() - this.descansoDesde) / 1000) : undefined;
+    const descanso = marcar && this.descansando() ? Math.round(this.decorrido()) : undefined;
     const doDescanso = rodada.a ? p.a : p.b;
     const nova = (i: number, existe: boolean) => {
       const base = this.seriesDe(i).map((s) => this.paraSalvar(s));
@@ -763,18 +766,43 @@ export class Workout {
     // Guardado desde o início: se o app for fechado ou reiniciado, o cronômetro retoma de onde estava (com o tempo fora).
     const descanso = { decorrido, limite, saiuEm: Date.now(), pausado: false };
     this.plans.andamento(this.id(), (a) => ({ ...a, descanso }));
+    this.rodarDescanso();
+  }
+
+  private rodarDescanso(): void {
     this.intervalo = setInterval(() => {
       const antes = this.descansoAtivo();
-      const agora = Math.floor((Date.now() - this.descansoDesde) / 1000);
+      const agora = Math.floor(this.decorrido());
       this.descansoAtivo.set(agora);
       const limite = this.limiteAtivo();
       if (antes < limite && agora >= limite) navigator.vibrate?.(200);
     }, 500);
   }
 
+  /** Segundos de descanso até agora; parado, vale o instante da pausa. */
+  private decorrido(): number {
+    return ((this.descansoPausado() ? this.descansoPausadoEm : Date.now()) - this.descansoDesde) / 1000;
+  }
+
+  /** Pausa ou retoma o cronômetro de descanso; o tempo parado não conta. */
+  protected alternarPausaDescanso(): void {
+    if (!this.descansando()) return;
+    if (this.descansoPausado()) {
+      this.descansoDesde += Date.now() - this.descansoPausadoEm;
+      this.descansoPausado.set(false);
+      this.rodarDescanso();
+    } else {
+      this.descansoPausadoEm = Date.now();
+      this.descansoPausado.set(true);
+      clearInterval(this.intervalo);
+      this.intervalo = undefined;
+    }
+  }
+
   private pararDescanso(): void {
     clearInterval(this.intervalo);
     this.intervalo = undefined;
+    this.descansoPausado.set(false);
     this.descansando.set(false);
     this.descansoAtivo.set(0);
   }

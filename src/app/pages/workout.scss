@@ -183,18 +183,18 @@ button.ver {
 .sugestao {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 6px 10px 12px;
-  border-radius: 16px;
+  gap: 8px;
+  padding: 6px 2px 6px 10px;
+  border-radius: 14px;
   border: 1px solid rgba(205, 235, 59, 0.35);
   background: rgba(200, 236, 58, 0.12);
-  font-size: 12px;
-  line-height: 1.3;
+  font-size: 11.5px;
+  line-height: 1.25;
 }
 .sugestao__icone {
   flex: none;
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: var(--accent);
   color: var(--on-accent);
@@ -211,24 +211,25 @@ button.ver {
 .sugestao__texto b {
   display: block;
   color: #fff;
-  font-size: 14px;
+  font-size: 13.5px;
+  white-space: nowrap;
 }
 .sugestao__botao {
   flex: none;
-  min-height: 44px;
-  padding: 0 14px;
+  min-height: 36px;
+  padding: 0 12px;
   border: 0;
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
   font: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 .sugestao__fechar {
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -340,7 +341,7 @@ button.ver {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 20px;
+  min-height: 34px;
 }
 .foco__rotulo {
   font-size: 12px;
@@ -469,11 +470,6 @@ button.ver {
   background: var(--dark2);
   color: #fff;
 }
-.acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 .todos__botao {
   display: inline-flex;
   align-items: center;
@@ -489,6 +485,10 @@ button.ver {
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
+}
+.todos__botao--mini {
+  min-height: 34px;
+  padding: 0 12px;
 }
 .todos__botao:disabled {
   opacity: 0.4;
@@ -548,6 +548,26 @@ button.ver {
 .linha-descanso .descanso__rotulo {
   font-size: 12px;
   white-space: nowrap;
+}
+.descanso__pausa {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  cursor: pointer;
+}
+.descanso__pausa:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.tempo--pausado {
+  opacity: 0.55;
 }
 .linha-descanso .tempo {
   font-size: 18px;

@@ -274,6 +274,22 @@ describe('Workout — marcar séries em bloco', () => {
         expect(tempoEl.textContent!.trim()).toBe('01:08');
       });
 
+      it('o botão de pausa para o cronômetro de descanso e, ao retomar, o tempo parado não conta', () => {
+        const tempoEl = () => el().querySelector('.descanso .tempo')!.textContent!.trim();
+        expect(el().querySelector('.descanso__pausa')).not.toBeNull();
+        clicar(ok());
+        jasmine.clock().tick(10000);
+        fixture.detectChanges();
+        clicar(botao('Pausar descanso'));
+        jasmine.clock().tick(30000);
+        fixture.detectChanges();
+        expect(tempoEl()).toBe('00:10');
+        clicar(botao('Retomar descanso'));
+        jasmine.clock().tick(5000);
+        fixture.detectChanges();
+        expect(tempoEl()).toBe('00:15');
+      });
+
       it('com uma série só (como o cardio) não há cronômetro', () => {
         clicar(botao('Tirar série'));
         clicar(botao('Tirar série'));
@@ -585,7 +601,7 @@ describe('Workout — marcar séries em bloco', () => {
   });
 
   describe('notas', () => {
-    const abrir = () => clicar(botao('Adicionar nota') ?? botao('Editar notas'));
+    const abrir = () => clicar(botao('Nota') ?? botao('Editar nota'));
     const campos = () => [...el().querySelectorAll('app-dialogo textarea')] as HTMLTextAreaElement[];
     const digitar = (campo: HTMLTextAreaElement, valor: string) => {
       campo.value = valor;
@@ -594,7 +610,7 @@ describe('Workout — marcar séries em bloco', () => {
     };
 
     it('começa sem notas e oferece adicionar', () => {
-      expect(botao('Adicionar nota')).toBeDefined();
+      expect(botao('Nota')).toBeDefined();
       expect(el().querySelector('.nota-fixa')).toBeNull();
     });
 
@@ -608,7 +624,7 @@ describe('Workout — marcar séries em bloco', () => {
       expect(plans.emAndamento()?.nota).toBe('ombro incomodando');
       const fixas = [...el().querySelectorAll('.nota-fixa')].map((n) => n.textContent?.replace(/\s+/g, ' ').trim());
       expect(fixas).toEqual(['Nota banco na posição 4', 'Hoje ombro incomodando']);
-      expect(botao('Editar notas')).toBeDefined();
+      expect(botao('Editar nota')).toBeDefined();
     });
 
     it('apagar o texto remove a nota', () => {
