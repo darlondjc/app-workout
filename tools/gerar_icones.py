@@ -67,15 +67,18 @@ def pagina_icone(conteudo: str, tam: int) -> str:
 
 
 def pagina_splash(w: int, h: int) -> str:
-    lado = int(min(w, h) * 0.52)
+    """Igual à abertura em HTML do index.html (foto + ícone + nome), para não aparecerem duas aberturas diferentes."""
+    arte = (RAIZ / 'public' / 'login' / 'arte.webp').as_uri()
+    icone = (ICONES / 'icon-192x192.png').as_uri()
     return f'''<html><head><style>
 @font-face {{ font-family: B; src: url("{FONTE.as_uri()}"); font-weight: 200 800; }}
-html,body {{ margin:0; width:{w}px; height:{h}px; background: radial-gradient(120% 80% at 50% 38%, {TINTA_2}, {TINTA} 70%); }}
-.c {{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:{int(lado*0.0)}px; transform: translateY(-4%); }}
-.t {{ font-family: B, sans-serif; font-weight:700; font-size:{int(lado*0.115)}px; letter-spacing:-0.02em; color:#fff; }}
+html,body {{ margin:0; width:{w}px; height:{h}px; background:{TINTA}; overflow:hidden; }}
+.f {{ position:absolute; inset:0 0 auto 0; height:70%; background: linear-gradient(to bottom, transparent 40%, {TINTA} 100%), url("{arte}") center top / cover no-repeat; }}
+.c {{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:12px; padding-bottom:{int(h*0.24)}px; box-sizing:border-box; }}
+.l {{ width:88px; height:88px; border-radius:20px; background:url("{icone}") center/cover; box-shadow:0 8px 28px rgb(0 0 0 / .45); }}
+.t {{ font-family: B, sans-serif; font-weight:700; font-size:32px; letter-spacing:-0.02em; color:#fff; text-shadow:0 2px 16px rgb(0 0 0 / .6); }}
 .t b {{ color:{LIMA}; font-weight:700; }}
-</style></head><body><div class="c">
-{svg(0, lado, fundo=False)}
+</style></head><body><div class="f"></div><div class="c"><div class="l"></div>
 <div class="t">App <b>Workout</b></div></div></body></html>'''
 
 
@@ -91,7 +94,7 @@ def main() -> None:
     redondo = svg(int(1024 * 0.22))
     cheio = svg(0)
     with sync_playwright() as p:
-        nav = p.chromium.launch()
+        nav = p.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
         pg = nav.new_page()  # escala 1: ícones já saem no tamanho final em pixels
         # Ícones "any": cantos arredondados e transparência.
         for t in (48, 72, 96, 128, 144, 152, 192, 384, 512):
