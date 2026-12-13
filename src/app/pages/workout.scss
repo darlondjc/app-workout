@@ -90,7 +90,8 @@
 /* Um segmento por exercício (um par vale um): enche conforme as séries são marcadas. */
 .barra {
   display: flex;
-  gap: 4px;
+  gap: 6px;
+  padding: 3px 2px;
 }
 .seg {
   flex: 1;
@@ -98,6 +99,11 @@
   border-radius: 3px;
   background: var(--dark2);
   overflow: hidden;
+}
+/* Anel em volta do exercício da vez: a posição aparece na barra, sem depender só do título. */
+.seg--atual {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 .seg__cheio {
   height: 100%;

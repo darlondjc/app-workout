@@ -77,7 +77,7 @@
 
       <div class="barra" role="progressbar" aria-label="Progresso do treino" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progresso()">
         @for (v of segmentos(); track $index) {
-          <div class="seg"><div class="seg__cheio" [style.width.%]="v"></div></div>
+          <div class="seg" [class.seg--atual]="$index === numBloco()" [attr.aria-current]="$index === numBloco() ? 'step' : null"><div class="seg__cheio" [style.width.%]="v"></div></div>
         }
       </div>
 
