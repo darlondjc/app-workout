@@ -53,6 +53,16 @@ export class App {
       const alvo = e.target as Element | null;
       if (alvo?.closest?.('a, img, button, svg') && !alvo.closest('input, textarea, [contenteditable]')) e.preventDefault();
     });
+    // No iPhone, sacudir o aparelho oferece "Desfazer digitação" enquanto o histórico do último campo editado existir,
+    // mesmo sem nenhum campo na tela. Ao sair do campo, reatribuir o valor zera esse histórico (o valor final é o mesmo).
+    document.addEventListener('focusout', (e) => {
+      const el = e.target;
+      const texto = el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && ['text', 'number', 'search'].includes(el.type));
+      if (!texto) return;
+      const v = el.value;
+      el.value = `${v} `;
+      el.value = v;
+    });
     // Exercícios sem foto (os acrescentados à mão) têm o arquivo da imagem ausente: troca por uma imagem-padrão, uma vez só.
     document.addEventListener(
       'error',
