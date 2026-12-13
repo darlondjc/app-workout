@@ -32,6 +32,12 @@ describe('Home — card do treino de hoje', () => {
     expect(rotulos()[0]).toBe('Treino de hoje · Treino A');
   });
 
+  it('a semana leva ao calendário das estatísticas', () => {
+    const a = el().querySelector('a.semana-link') as HTMLAnchorElement;
+    expect(a.getAttribute('href')).toBe('/perfil?aba=stats');
+    expect(a.querySelector('ol.semana')).toBeTruthy();
+  });
+
   it('treino nunca feito mostra "Ainda não feito"', () => {
     expect(rotulos()).toContain('Ainda não feito');
   });
