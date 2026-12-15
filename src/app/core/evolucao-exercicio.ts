@@ -1,3 +1,4 @@
+import { areaSuave, caminhoSuave } from './grafico-linha';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { dataCurta, formatarKg } from './data-texto';
 import { Evolucao, Metrica, evolucaoDoExercicio, valorDe } from './evolucao';
@@ -72,11 +73,21 @@ const METRICAS: { valor: Metrica; rotulo: string; unidade: string; ajuda: string
               {{ l.rotulo }}
             </text>
           }
+          <defs>
+            <linearGradient id="grad-exercicio" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" class="grad-topo" />
+              <stop offset="1" class="grad-base" />
+            </linearGradient>
+          </defs>
           @if (g.pontos.length > 1) {
+            <path [attr.d]="g.area" fill="url(#grad-exercicio)" />
             <path class="linha" [attr.d]="g.caminho" />
           }
           @for (p of g.pontos; track $index) {
-            <circle class="ponto" [attr.cx]="p.cx" [attr.cy]="p.cy" r="4" />
+            @if ($last) {
+              <circle class="halo" [attr.cx]="p.cx" [attr.cy]="p.cy" r="9" />
+            }
+            <circle class="ponto" [class.ponto--ultimo]="$last" [attr.cx]="p.cx" [attr.cy]="p.cy" [attr.r]="$last ? 5.5 : 3.5" />
           }
           <text class="eixo" [attr.x]="margem.esq" [attr.y]="altura - 6" text-anchor="start">
             {{ g.inicio }}
@@ -173,18 +184,22 @@ const METRICAS: { valor: Metrica; rotulo: string; unidade: string; ajuda: string
       fill: var(--muted);
       font-family: var(--font);
     }
+    .grad-topo { stop-color: var(--accent-ink); stop-opacity: 0.32; }
+    .grad-base { stop-color: var(--accent-ink); stop-opacity: 0; }
     .linha {
       fill: none;
-      stroke: var(--ink);
-      stroke-width: 2.5;
+      stroke: var(--accent-ink);
+      stroke-width: 3;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
     .ponto {
-      fill: var(--accent);
-      stroke: var(--ink);
+      fill: var(--card);
+      stroke: var(--accent-ink);
       stroke-width: 2;
     }
+    .ponto--ultimo { stroke-width: 3; }
+    .halo { fill: var(--accent-ink); fill-opacity: 0.18; }
   `,
 })
 export class EvolucaoExercicio {
@@ -247,9 +262,8 @@ export class EvolucaoExercicio {
           : `${dif > 0 ? '+' : '−'}${this.fmt(Math.abs(dif))} ${unidade} desde ${dataCurta(pontos[0].data, this.hoje)}.`;
     return {
       pontos: xy,
-      caminho: xy
-        .map((p, i) => `${i === 0 ? 'M' : 'L'}${p.cx.toFixed(1)} ${p.cy.toFixed(1)}`)
-        .join(' '),
+      caminho: caminhoSuave(xy),
+      area: areaSuave(xy, ALTURA - MARGEM.base),
       linhas: extremos.map((v) => ({ y: y(v), rotulo: this.fmt(v) })),
       inicio: dataCurta(pontos[0].data, this.hoje),
       fim: dataCurta(pontos.at(-1)!.data, this.hoje),

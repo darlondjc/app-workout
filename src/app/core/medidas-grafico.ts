@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { dataCurta } from './data-texto';
+import { areaSuave, caminhoSuave } from './grafico-linha';
 import { ChaveMedida, MEDIDAS, PeriodoMedida, formatarMedida, serieDeMedida, ultimasMedidas } from './medidas';
 import { MedidasService } from './medidas.service';
 
@@ -40,14 +41,29 @@ const PERIODOS: { valor: PeriodoMedida; rotulo: string }[] = [
         }
 
         @if (grafico().pontos.length > 0) {
-          <p class="apoio variacao" [class.variacao--vazia]="grafico().variacao === null">{{ textoVariacao() }}</p>
+          <p class="variacao" [class.variacao--vazia]="grafico().variacao === null">
+            @if (grafico().variacao !== null && grafico().variacao !== 0) {
+              <span aria-hidden="true">{{ grafico().variacao! < 0 ? '↓' : '↑' }}</span>
+            }
+            {{ textoVariacao() }}
+          </p>
           <svg class="grafico" [attr.viewBox]="'0 0 ' + largura + ' ' + altura" role="img" [attr.aria-label]="descricao()">
+            <defs>
+              <linearGradient id="grad-medida" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" class="grad-topo" />
+                <stop offset="1" class="grad-base" />
+              </linearGradient>
+            </defs>
             <line class="grade" [attr.x1]="margem.esq" [attr.x2]="largura - margem.dir" [attr.y1]="altura - margem.base" [attr.y2]="altura - margem.base" />
             @if (grafico().pontos.length > 1) {
+              <path [attr.d]="grafico().area" fill="url(#grad-medida)" />
               <path class="linha" [attr.d]="grafico().caminho" />
             }
             @for (p of grafico().pontos; track p.data) {
-              <circle class="ponto" [attr.cx]="p.cx" [attr.cy]="p.cy" r="4" />
+              @if ($last) {
+                <circle class="halo" [attr.cx]="p.cx" [attr.cy]="p.cy" r="9" />
+              }
+              <circle class="ponto" [class.ponto--ultimo]="$last" [attr.cx]="p.cx" [attr.cy]="p.cy" [attr.r]="$last ? 5.5 : 3.5" />
               <text class="valor" [attr.x]="p.cx" [attr.y]="p.cy - 9" [attr.text-anchor]="p.ancora">{{ p.texto }}</text>
             }
             <text class="eixo" [attr.x]="margem.esq" [attr.y]="altura - 6" text-anchor="start">{{ grafico().inicio }}</text>
@@ -71,14 +87,18 @@ const PERIODOS: { valor: PeriodoMedida; rotulo: string }[] = [
     .escolha button[aria-checked='true'] { background: var(--ink-bg); border-color: var(--ink-bg); color: var(--accent); }
     .grande { font-family: var(--font-display); font-size: 32px; font-weight: 700; line-height: 1; margin: 0; }
     .grande small { font-family: var(--font); font-size: 14px; font-weight: 500; color: var(--muted); }
-    .variacao { margin: 0; font-weight: 700; color: var(--ink); }
-    .variacao--vazia { font-weight: 400; color: var(--muted); }
+    .variacao { align-self: flex-start; margin: 0; padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); font-size: 14px; font-weight: 700; color: var(--accent-ink); }
+    .variacao--vazia { padding: 0; background: none; font-weight: 400; color: var(--muted); }
     .grafico { width: 100%; height: auto; display: block; }
     .grade { stroke: var(--soft); stroke-width: 1; }
     .eixo { font-size: 11px; fill: var(--muted); font-family: var(--font); }
     .valor { font-size: 11px; font-weight: 700; fill: var(--ink); font-family: var(--font); }
-    .linha { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-    .ponto { fill: var(--accent); stroke: var(--ink); stroke-width: 2; }
+    .grad-topo { stop-color: var(--accent-ink); stop-opacity: 0.32; }
+    .grad-base { stop-color: var(--accent-ink); stop-opacity: 0; }
+    .linha { fill: none; stroke: var(--accent-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .ponto { fill: var(--card); stroke: var(--accent-ink); stroke-width: 2; }
+    .ponto--ultimo { stroke-width: 3; }
+    .halo { fill: var(--accent-ink); fill-opacity: 0.18; }
   `,
 })
 export class MedidasGrafico {
@@ -114,8 +134,9 @@ export class MedidasGrafico {
       texto: !muitos || i === 0 || i === s.pontos.length - 1 || p.valor === s.minimo || p.valor === s.maximo ? formatarMedida(p.valor, m) : '',
       ancora: p.x < 0.08 ? 'start' : p.x > 0.92 ? 'end' : 'middle',
     }));
-    const caminho = pontos.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.cx.toFixed(1)} ${p.cy.toFixed(1)}`).join(' ');
-    return { pontos, caminho, variacao: s.variacao, minimo: s.minimo, maximo: s.maximo, inicio: dataCurta(s.inicio, hoje), fim: dataCurta(s.fim, hoje) };
+    const caminho = caminhoSuave(pontos);
+    const area = areaSuave(pontos, ALTURA - MARGEM.base);
+    return { pontos, caminho, area, variacao: s.variacao, minimo: s.minimo, maximo: s.maximo, inicio: dataCurta(s.inicio, hoje), fim: dataCurta(s.fim, hoje) };
   });
 
   protected readonly textoVariacao = computed(() => {

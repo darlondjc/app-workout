@@ -4,6 +4,7 @@ import { dataCurta, formatarKg } from './data-texto';
 import { RegistroPeso } from './models';
 import { PesoService } from './peso.service';
 import { PeriodoPeso, serieDePeso } from './peso';
+import { areaSuave, caminhoSuave } from './grafico-linha';
 
 const LARGURA = 320;
 const ALTURA = 150;
@@ -56,18 +57,33 @@ function escolherRotulos(xs: number[]): Set<number> {
           <button type="button" class="seta" aria-label="Período seguinte" [disabled]="deslocamento() === 0" (click)="mover(-1)">›</button>
         </div>
         @if (grafico().pontos.length > 0) {
-          <p class="apoio variacao" [class.variacao--vazia]="grafico().variacao === null">{{ textoVariacao() }}</p>
+          <p class="variacao" [class.variacao--vazia]="grafico().variacao === null">
+            @if (grafico().variacao !== null && grafico().variacao !== 0) {
+              <span class="seta-var" aria-hidden="true">{{ grafico().variacao! < 0 ? '↓' : '↑' }}</span>
+            }
+            {{ textoVariacao() }}
+          </p>
           <svg class="grafico" [attr.viewBox]="'0 0 ' + largura + ' ' + altura" role="img" [attr.aria-label]="descricao()">
+            <defs>
+              <linearGradient id="grad-peso" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" class="grad-topo" />
+                <stop offset="1" class="grad-base" />
+              </linearGradient>
+            </defs>
             @for (l of grafico().linhas; track l.kg) {
               <line class="grade" [attr.x1]="margem.esq" [attr.x2]="largura - margem.dir" [attr.y1]="l.y" [attr.y2]="l.y" />
               <text class="eixo" [attr.x]="margem.esq - 6" [attr.y]="l.y + 4" text-anchor="end">{{ kg(l.kg) }}</text>
             }
             @if (grafico().pontos.length > 1) {
+              <path class="area-peso" [attr.d]="grafico().area" fill="url(#grad-peso)" />
               <path class="linha-peso" [attr.d]="grafico().caminho" />
             }
             @for (p of grafico().pontos; track $index) {
               <line class="guia" [attr.x1]="p.cx" [attr.x2]="p.cx" [attr.y1]="p.cy" [attr.y2]="altura - MARGEM_BASE_Y" />
-              <circle class="ponto-peso" [attr.cx]="p.cx" [attr.cy]="p.cy" r="4" />
+              @if ($last) {
+                <circle class="halo-peso" [attr.cx]="p.cx" [attr.cy]="p.cy" r="9" />
+              }
+              <circle class="ponto-peso" [class.ponto-peso--ultimo]="$last" [attr.cx]="p.cx" [attr.cy]="p.cy" [attr.r]="$last ? 5.5 : 3.5" />
               @if (p.mostrar) {
                 <text class="valor" [attr.x]="p.cx" [attr.y]="p.cy - 9" [attr.text-anchor]="p.ancora">{{ kg(p.kg) }}</text>
               }
@@ -76,6 +92,11 @@ function escolherRotulos(xs: number[]): Set<number> {
               }
             }
           </svg>
+          <dl class="resumo">
+            <div><dt>Início</dt><dd>{{ kg(grafico().primeiro) }} kg</dd></div>
+            <div><dt>Média</dt><dd>{{ kg(grafico().media) }} kg</dd></div>
+            <div><dt>Menor</dt><dd>{{ kg(grafico().minimo) }} kg</dd></div>
+          </dl>
           @if (periodo() === 'ano') {
             <p class="apoio nota">Cada ponto é a média do mês.</p>
           }
@@ -99,8 +120,11 @@ function escolherRotulos(xs: number[]): Set<number> {
     .periodos button[aria-checked='true'] { background: var(--ink-bg); color: var(--accent); }
     .grande { font-family: var(--font-display); font-size: 32px; font-weight: 700; line-height: 1; margin: 0; }
     .grande small { font-family: var(--font); font-size: 14px; font-weight: 500; color: var(--muted); }
-    .variacao { margin: 0; font-weight: 700; color: var(--ink); }
-    .variacao--vazia { font-weight: 400; color: var(--muted); }
+    .variacao { align-self: flex-start; margin: 0; padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); font-size: 14px; font-weight: 700; color: var(--accent-ink); }
+    .variacao--vazia { padding: 0; background: none; font-weight: 400; color: var(--muted); }
+    .resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; }
+    .resumo dt { font-size: 12px; color: var(--muted); }
+    .resumo dd { margin: 2px 0 0; font-size: 15px; font-weight: 700; color: var(--ink); }
     .nota { font-size: 12px; margin: 0; }
     .navegar { display: flex; align-items: center; justify-content: center; gap: 8px; }
     .seta { min-width: 44px; min-height: 44px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 22px; font-weight: 700; line-height: 1; }
@@ -111,8 +135,12 @@ function escolherRotulos(xs: number[]): Set<number> {
     .grade { stroke: var(--soft); stroke-width: 1; }
     .valor { font-size: 11px; font-weight: 700; fill: var(--ink); font-family: var(--font); }
     .eixo { font-size: 11px; fill: var(--muted); font-family: var(--font); }
-    .linha-peso { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-    .ponto-peso { fill: var(--accent); stroke: var(--ink); stroke-width: 2; }
+    .grad-topo { stop-color: var(--accent-ink); stop-opacity: 0.32; }
+    .grad-base { stop-color: var(--accent-ink); stop-opacity: 0; }
+    .linha-peso { fill: none; stroke: var(--accent-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .ponto-peso { fill: var(--card); stroke: var(--accent-ink); stroke-width: 2; }
+    .ponto-peso--ultimo { fill: var(--card); stroke-width: 3; }
+    .halo-peso { fill: var(--accent-ink); fill-opacity: 0.18; }
   `,
 })
 export class PesoGrafico {
@@ -161,11 +189,16 @@ export class PesoGrafico {
       mostrarData: datas.has(i),
       ancora: p.cx < MARGEM.esq + 16 ? 'start' : p.cx > LARGURA - MARGEM.dir - 16 ? 'end' : 'middle',
     }));
-    const caminho = pontos.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.cx.toFixed(1)} ${p.cy.toFixed(1)}`).join(' ');
+    const caminho = caminhoSuave(pontos);
+    const area = areaSuave(pontos, ALTURA - MARGEM.base);
+    const media = s.pontos.length ? s.pontos.reduce((t, p) => t + p.kg, 0) / s.pontos.length : 0;
     const extremos = s.minimo === s.maximo ? [s.maximo] : [s.maximo, s.minimo];
     return {
       pontos,
       caminho,
+      area,
+      primeiro: s.pontos[0]?.kg ?? 0,
+      media,
       linhas: extremos.map((kg) => ({ kg, y: y(kg) })),
       inicio: s.inicio,
       fim: s.fim,
