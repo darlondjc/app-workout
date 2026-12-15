@@ -167,6 +167,8 @@ export class PesoGrafico {
       pontos,
       caminho,
       linhas: extremos.map((kg) => ({ kg, y: y(kg) })),
+      inicio: s.inicio,
+      fim: s.fim,
       variacao: s.variacao,
       minimo: s.minimo,
       maximo: s.maximo,
