@@ -133,3 +133,39 @@ describe('Progress — barras das últimas 8 semanas', () => {
     expect(el.querySelector('.barra.atual.andamento')).not.toBeNull(); // 1 treino, abaixo da meta: listrada
   });
 });
+
+describe('Progress — período das barras de treinos', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: SocialService, useValue: { publicarMeta: () => undefined } }],
+    });
+  });
+
+  it('troca entre semanas, 6 meses e ano, e as setas voltam a janela', () => {
+    const fixture = TestBed.createComponent(Progress);
+    fixture.componentRef.setInput('historico', [sessao('a')]);
+    fixture.componentRef.setInput('editavel', true);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const barras = () => el.querySelectorAll('.barras li').length;
+    const clicar = (seletor: string, i = 0) => {
+      (el.querySelectorAll(seletor)[i] as HTMLButtonElement).click();
+      fixture.detectChanges();
+    };
+    const sem = el.querySelector('.sem')!;
+    const botoes = () => sem.querySelectorAll('.periodos button');
+    expect(barras()).toBe(8);
+    (botoes()[1] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(barras()).toBe(6);
+    (botoes()[2] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(barras()).toBe(12);
+    const seguinte = sem.querySelectorAll('.seta')[1] as HTMLButtonElement;
+    expect(seguinte.disabled).toBeTrue();
+    clicar('.sem .seta', 0);
+    expect(seguinte.disabled).toBeFalse();
+    expect(sem.querySelector('.barra.atual')).toBeNull(); // janela passada: nada em andamento
+  });
+});

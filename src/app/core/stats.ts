@@ -289,3 +289,54 @@ export function gerarInsights(r: Resumo, _hoje: Date = new Date(), nome?: string
   }
   return out;
 }
+
+export type PeriodoTreinos = 'semanas' | 'seis-meses' | 'ano';
+
+export interface BarraTreinos {
+  chave: string;
+  rotulo: string;
+  treinos: number;
+  /** Treinos que fecham a meta nesta barra (na semana, a própria meta; no mês, proporcional aos dias). */
+  meta: number;
+  /** A semana ou o mês de hoje, ainda em andamento. */
+  atual: boolean;
+}
+
+export interface SerieTreinos {
+  barras: BarraTreinos[];
+  /** Primeiro e último rótulo da janela, para o texto de navegação. */
+  inicio: string;
+  fim: string;
+}
+
+/** Quantas barras cada período mostra. */
+export const BARRAS_POR_PERIODO: Record<PeriodoTreinos, number> = { semanas: 8, 'seis-meses': 6, ano: 12 };
+
+/**
+ * Treinos por semana (8 semanas) ou por mês (6 ou 12 meses). `deslocamento` recua a janela de um período inteiro
+ * por passo (0 é a janela que termina hoje).
+ */
+export function serieDeTreinos(h: Sessao[], periodo: PeriodoTreinos, deslocamento: number, hoje: Date, meta: number): SerieTreinos {
+  const n = BARRAS_POR_PERIODO[periodo];
+  const barras: BarraTreinos[] = [];
+  if (periodo === 'semanas') {
+    const porS = porSemana(h);
+    const segunda = inicioSemana(hoje);
+    for (let i = 0; i < n; i++) {
+      const d = new Date(segunda.getFullYear(), segunda.getMonth(), segunda.getDate() - 7 * (n - 1 - i) - 7 * n * deslocamento);
+      const chave = dataISO(d);
+      barras.push({ chave, rotulo: `${d.getDate()}/${d.getMonth() + 1}`, treinos: porS.get(chave) ?? 0, meta, atual: deslocamento === 0 && i === n - 1 });
+    }
+  } else {
+    const porMes = new Map<string, number>();
+    for (const s of h) porMes.set(s.data.slice(0, 7), (porMes.get(s.data.slice(0, 7)) ?? 0) + 1);
+    for (let i = 0; i < n; i++) {
+      const d = new Date(hoje.getFullYear(), hoje.getMonth() - (n - 1 - i) - n * deslocamento, 1);
+      const chave = dataISO(d).slice(0, 7);
+      const diasDoMes = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      const rotulo = d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
+      barras.push({ chave, rotulo, treinos: porMes.get(chave) ?? 0, meta: Math.max(1, Math.round((meta * diasDoMes) / 7)), atual: deslocamento === 0 && i === n - 1 });
+    }
+  }
+  return { barras, inicio: barras[0].rotulo, fim: barras[n - 1].rotulo };
+}
