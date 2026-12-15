@@ -38,11 +38,14 @@
     }
   ],
   "appData": {
-    "versao": "1.36.0",
-    "titulo": "Carga mais fácil de editar no treino",
+    "versao": "1.37.0",
+    "titulo": "Gráficos mais bonitos e fáceis de ler",
     "novidades": [
-      "Ao tocar no campo de carga ou de repetições durante o treino, o valor fica todo selecionado: é só digitar por cima.",
-      "Os botões − e + da carga agora mudam de 1 em 1 kg (antes eram 2,5 kg)."
+      "Os gráficos de peso, medidas e evolução do exercício agora têm curva suave, área em degradê e o último ponto em destaque.",
+      "No peso, a variação aparece em destaque, com o resumo de início, média e menor valor.",
+      "Se você registrou massa muscular, dá para alternar entre Peso e Massa muscular no mesmo gráfico.",
+      "Os treinos por semana viraram barras com a meta tracejada, a semana em andamento listrada e o resumo de média, melhor e quantas bateram a meta.",
+      "O gráfico de treinos agora mostra semanas, 6 meses ou o ano, e as setas voltam no tempo."
     ]
   }
 }

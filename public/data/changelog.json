@@ -1,5 +1,17 @@
 [
   {
+    "versao": "1.37.0",
+    "data": "2026-12-15",
+    "titulo": "Gráficos mais bonitos e fáceis de ler",
+    "itens": [
+      "Os gráficos de peso, medidas e evolução do exercício agora têm curva suave, área em degradê e o último ponto em destaque.",
+      "No peso, a variação aparece em destaque, com o resumo de início, média e menor valor.",
+      "Se você registrou massa muscular, dá para alternar entre Peso e Massa muscular no mesmo gráfico.",
+      "Os treinos por semana viraram barras com a meta tracejada, a semana em andamento listrada e o resumo de média, melhor e quantas bateram a meta.",
+      "O gráfico de treinos agora mostra semanas, 6 meses ou o ano, e as setas voltam no tempo."
+    ]
+  },
+  {
     "versao": "1.36.0",
     "data": "2026-12-01",
     "titulo": "Carga mais fácil de editar no treino",
