@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, Injector, computed, inject, input, 
 import { Router } from '@angular/router';
 import { dataCurta, formatarKg } from './data-texto';
 import { RegistroPeso } from './models';
+import { MedidasService } from './medidas.service';
 import { PesoService } from './peso.service';
 import { PeriodoPeso, serieDePeso } from './peso';
 import { areaSuave, caminhoSuave } from './grafico-linha';
@@ -41,7 +42,7 @@ function escolherRotulos(xs: number[]): Set<number> {
   template: `
     <article class="card" aria-labelledby="t-peso-graf">
       <div class="topo">
-        <h2 id="t-peso-graf" class="rot">Evolução do peso</h2>
+        <h2 id="t-peso-graf" class="rot">{{ temMusculo() ? 'Evolução' : 'Evolução do peso' }}</h2>
         <div class="periodos" role="radiogroup" aria-label="Período do gráfico">
           @for (p of periodos; track p.valor) {
             <button type="button" role="radio" [attr.aria-checked]="periodo() === p.valor" (click)="escolher(p.valor)">{{ p.rotulo }}</button>
@@ -49,8 +50,15 @@ function escolherRotulos(xs: number[]): Set<number> {
         </div>
       </div>
 
+      @if (temMusculo()) {
+        <div class="escolha" role="radiogroup" aria-label="Medida do gráfico">
+          <button type="button" role="radio" [attr.aria-checked]="!mostrandoMusculo()" (click)="trocarSerie('peso')">Peso</button>
+          <button type="button" role="radio" [attr.aria-checked]="mostrandoMusculo()" (click)="trocarSerie('musculo')">Massa muscular</button>
+        </div>
+      }
+
       @if (atual(); as a) {
-        <p class="grande">{{ kg(a.kg) }} <small>kg · {{ data(a.data) }}</small></p>
+        <p class="grande">{{ kg(a.kg) }} <small>kg{{ mostrandoMusculo() ? ' de massa muscular' : '' }} · {{ data(a.data) }}</small></p>
         <div class="navegar">
           <button type="button" class="seta" aria-label="Período anterior" (click)="mover(1)">‹</button>
           <span class="janela" aria-live="polite">{{ grafico().inicio }} – {{ grafico().fim }}</span>
@@ -95,7 +103,10 @@ function escolherRotulos(xs: number[]): Set<number> {
           <dl class="resumo">
             <div><dt>Início</dt><dd>{{ kg(grafico().primeiro) }} kg</dd></div>
             <div><dt>Média</dt><dd>{{ kg(grafico().media) }} kg</dd></div>
-            <div><dt>Menor</dt><dd>{{ kg(grafico().minimo) }} kg</dd></div>
+            <div>
+              <dt>{{ mostrandoMusculo() ? 'Maior' : 'Menor' }}</dt>
+              <dd>{{ kg(mostrandoMusculo() ? grafico().maximo : grafico().minimo) }} kg</dd>
+            </div>
           </dl>
           @if (periodo() === 'ano') {
             <p class="apoio nota">Cada ponto é a média do mês.</p>
@@ -115,6 +126,9 @@ function escolherRotulos(xs: number[]): Set<number> {
     .card { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
     .topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .rot { font-size: 14px; font-weight: 500; color: var(--muted); margin: 0; }
+    .escolha { display: flex; flex-wrap: wrap; gap: 6px; }
+    .escolha button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .escolha button[aria-checked='true'] { background: var(--ink-bg); border-color: var(--ink-bg); color: var(--accent); }
     .periodos { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--soft); }
     .periodos button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; font-size: 13px; font-weight: 700; color: var(--muted); }
     .periodos button[aria-checked='true'] { background: var(--ink-bg); color: var(--accent); }
@@ -149,7 +163,15 @@ export class PesoGrafico {
   readonly registros = input<RegistroPeso[] | null>(null);
   /** Sem o botão de registrar peso (o gráfico é de outra pessoa). */
   readonly somenteLeitura = input(false);
-  private readonly lista = computed(() => this.registros() ?? this.peso.registros());
+  private readonly medidas = inject(MedidasService);
+  /** Peso ou massa muscular (esta só vem das medidas da própria pessoa). */
+  protected readonly serie = signal<'peso' | 'musculo'>('peso');
+  private readonly musculo = computed<RegistroPeso[]>(() =>
+    this.medidas.registros().flatMap((r) => (typeof r.musculo === 'number' ? [{ data: r.data, kg: r.musculo }] : [])),
+  );
+  protected readonly temMusculo = computed(() => this.registros() === null && !this.somenteLeitura() && this.musculo().length > 0);
+  protected readonly mostrandoMusculo = computed(() => this.temMusculo() && this.serie() === 'musculo');
+  private readonly lista = computed(() => (this.mostrandoMusculo() ? this.musculo() : (this.registros() ?? this.peso.registros())));
   protected readonly atual = computed(() => this.lista().at(-1) ?? null);
   /** O roteador só é pedido no clique: o gráfico também aparece em telas montadas sem rotas. */
   private readonly injector = inject(Injector);
@@ -219,8 +241,13 @@ export class PesoGrafico {
   protected readonly descricao = computed(() => {
     const g = this.grafico();
     const n = g.pontos.length;
-    return `Gráfico do peso: ${n} ${n === 1 ? 'registro' : 'registros'}, entre ${formatarKg(g.minimo)} e ${formatarKg(g.maximo)} kg. ${this.textoVariacao()}`;
+    return `Gráfico ${this.mostrandoMusculo() ? 'da massa muscular' : 'do peso'}: ${n} ${n === 1 ? 'registro' : 'registros'}, entre ${formatarKg(g.minimo)} e ${formatarKg(g.maximo)} kg. ${this.textoVariacao()}`;
   });
+
+  protected trocarSerie(v: 'peso' | 'musculo'): void {
+    this.serie.set(v);
+    this.deslocamento.set(0);
+  }
 
   protected escolher(p: PeriodoPeso): void {
     this.periodo.set(p);

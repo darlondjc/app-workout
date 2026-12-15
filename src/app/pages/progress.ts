@@ -162,17 +162,39 @@ function lerDispensadas(): string[] {
         </div>
       </div>
 
-      <article class="card" aria-labelledby="t-sem">
-        <h2 id="t-sem" class="rot">Últimas 8 semanas</h2>
-        <ol class="barras">
+      <article class="card sem" aria-labelledby="t-sem">
+        <div class="sem__topo">
+          <h2 id="t-sem" class="rot">Últimas 8 semanas</h2>
+          @if (resumoBarras().comparacao; as c) {
+            <span class="pilula" [class.pilula--baixo]="c.menos">{{ c.texto }}</span>
+          }
+        </div>
+        <p class="grande">{{ resumoBarras().total }} <small>{{ resumoBarras().total === 1 ? 'treino' : 'treinos' }} em 8 semanas</small></p>
+        <div class="plot">
+          <ol class="barras">
+            @for (b of barras(); track b.inicio) {
+              <li [attr.aria-label]="b.descricao">
+                <span class="barra" [class.meta-ok]="b.ok" [class.andamento]="b.atual && !b.ok" [class.atual]="b.atual" [style.height.%]="b.altura"></span>
+                @if (b.treinos > 0) {
+                  <span class="num-barra" [style.bottom.%]="b.altura">{{ b.treinos }}</span>
+                }
+              </li>
+            }
+          </ol>
+          <span class="linha-meta" [style.bottom.%]="resumoBarras().alturaMeta"></span>
+          <span class="rotulo-meta" [style.bottom.%]="resumoBarras().alturaMeta">Meta {{ resumo().metaSemanal }}</span>
+        </div>
+        <ol class="datas" aria-hidden="true">
           @for (b of barras(); track b.inicio) {
-            <li [attr.aria-label]="b.descricao">
-              <span class="barra" [class.atual]="b.atual" [class.meta-ok]="b.treinos >= resumo().metaSemanal" [style.height.%]="b.altura" [style.min-height.px]="b.treinos ? 20 : null">{{ b.treinos || '' }}</span>
-              <span class="apoio" aria-hidden="true">{{ b.rotulo }}</span>
-            </li>
+            <li>{{ b.atual ? 'agora' : b.rotulo }}</li>
           }
         </ol>
-        <p class="apoio">Barras cheias indicam semanas em que você bateu a meta.</p>
+        <dl class="resumo-sem">
+          <div><dt>Média</dt><dd>{{ resumoBarras().media }}</dd></div>
+          <div><dt>Melhor</dt><dd>{{ resumoBarras().melhor }}</dd></div>
+          <div><dt>Na meta</dt><dd>{{ resumoBarras().naMeta }} de {{ resumoBarras().fechadas }}</dd></div>
+        </dl>
+        <p class="apoio">Barras cheias bateram a meta. A semana em andamento aparece listrada para não parecer fraca.</p>
       </article>
 
       <app-mapa-muscular [historico]="historico()" />
@@ -241,11 +263,25 @@ function lerDispensadas(): string[] {
     .num { gap: 2px; }
     .num strong { font-family: var(--font-display); font-size: 24px; line-height: 1.1; }
     .num span { font-size: 12px; line-height: 1.3; }
-    .barras { list-style: none; margin: 0; padding: 0; height: 88px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; align-items: end; }
-    .barras li { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; font-size: 11px; }
-    .barra { width: 100%; min-height: 4px; border-radius: 6px; background: var(--line); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; line-height: 1; color: var(--ink); overflow: hidden; }
-    .barra.meta-ok { background: var(--progresso); color: var(--card); }
-    .barra.atual { outline: 2px solid var(--accent-ink); outline-offset: 1px; }
+    .sem { gap: 8px; }
+    .sem__topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .sem__topo .rot { margin: 0; }
+    .pilula { padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); font-size: 13px; font-weight: 700; color: var(--accent-ink); }
+    .pilula--baixo { background: var(--soft); color: var(--muted); }
+    .plot { position: relative; height: 110px; margin-top: 20px; border-bottom: 1px solid var(--soft); }
+    .barras { list-style: none; margin: 0; padding: 0; height: 100%; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+    .barras li { position: relative; height: 100%; }
+    .barra { position: absolute; left: 0; right: 0; bottom: 0; min-height: 4px; border-radius: 9px 9px 3px 3px; background: color-mix(in srgb, var(--accent-ink) 20%, transparent); }
+    .barra.meta-ok { background: linear-gradient(var(--accent-ink), color-mix(in srgb, var(--accent-ink) 70%, #000)); }
+    .barra.andamento { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent-ink) 38%, transparent) 0 6px, color-mix(in srgb, var(--accent-ink) 14%, transparent) 6px 12px); }
+    .barra.atual { outline: 2px dashed var(--accent-ink); outline-offset: 1px; }
+    .num-barra { position: absolute; left: 0; right: 0; margin-bottom: 4px; text-align: center; font-size: 13px; font-weight: 700; line-height: 1; color: var(--ink); }
+    .linha-meta { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed #e0a21a; pointer-events: none; }
+    .rotulo-meta { position: absolute; right: 0; margin-bottom: 4px; padding: 0 3px; border-radius: 4px; background: var(--card); font-size: 11px; font-weight: 700; line-height: 1.3; color: color-mix(in srgb, #e0a21a 60%, var(--ink)); pointer-events: none; }
+    .datas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; text-align: center; font-size: 11px; color: var(--muted); }
+    .resumo-sem { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; }
+    .resumo-sem dt { font-size: 12px; color: var(--muted); }
+    .resumo-sem dd { margin: 2px 0 0; font-size: 15px; font-weight: 700; color: var(--ink); }
     .recordes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
     .recordes li { display: flex; justify-content: space-between; gap: 12px; }
     button:disabled { cursor: default; }
@@ -380,18 +416,46 @@ export class Progress {
 
   protected readonly barras = computed(() => {
     const semanas = this.resumo().ultimasSemanas;
-    const max = Math.max(this.resumo().metaSemanal, ...semanas.map((s) => s.treinos), 1);
+    const meta = this.resumo().metaSemanal;
+    const max = Math.max(meta, ...semanas.map((s) => s.treinos), 1);
     return semanas.map((s, i) => {
       const [a, m, d] = s.inicio.split('-').map(Number);
       return {
         inicio: s.inicio,
         treinos: s.treinos,
+        ok: s.treinos >= meta,
         atual: i === semanas.length - 1,
-        altura: Math.max(4, Math.round((s.treinos / max) * 100)),
+        altura: Math.round((s.treinos / max) * 100),
         rotulo: `${d}/${m}`,
         descricao: `Semana de ${d}/${m}/${a}: ${s.treinos} ${s.treinos === 1 ? 'treino' : 'treinos'}`,
       };
     });
+  });
+
+  /** Totais do gráfico de barras. A semana em andamento fica fora das contagens "na meta" e da comparação. */
+  protected readonly resumoBarras = computed(() => {
+    const semanas = this.resumo().ultimasSemanas;
+    const meta = this.resumo().metaSemanal;
+    const max = Math.max(meta, ...semanas.map((s) => s.treinos), 1);
+    const treinos = semanas.map((s) => s.treinos);
+    const total = treinos.reduce((t, n) => t + n, 0);
+    const fechadas = treinos.slice(0, -1);
+    const dif = (fechadas.at(-1) ?? 0) - (fechadas.at(-2) ?? 0);
+    const comparacao =
+      fechadas.length < 2 || (fechadas.at(-1) === 0 && fechadas.at(-2) === 0)
+        ? null
+        : dif === 0
+          ? { texto: 'Igual à semana anterior', menos: false }
+          : { texto: `${dif > 0 ? '↑' : '↓'} ${Math.abs(dif)} ${Math.abs(dif) === 1 ? 'treino' : 'treinos'} ${dif > 0 ? 'a mais' : 'a menos'} que a semana anterior`, menos: dif < 0 };
+    return {
+      total,
+      media: (total / treinos.length).toLocaleString('pt-BR', { maximumFractionDigits: 1 }),
+      melhor: Math.max(...treinos),
+      naMeta: fechadas.filter((n) => n >= meta).length,
+      fechadas: fechadas.length,
+      alturaMeta: (meta / max) * 100,
+      comparacao,
+    };
   });
 
   protected readonly recordes = computed(() =>

@@ -112,3 +112,24 @@ describe('Progress — mapa dos músculos', () => {
   }
 });
 
+
+describe('Progress — barras das últimas 8 semanas', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: SocialService, useValue: { publicarMeta: () => undefined } }],
+    });
+  });
+
+  it('mostra 8 barras, a última como "agora", e a linha de meta', () => {
+    const fixture = TestBed.createComponent(Progress);
+    fixture.componentRef.setInput('historico', [sessao('a')]);
+    fixture.componentRef.setInput('editavel', true);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.barras li').length).toBe(8);
+    expect([...el.querySelectorAll('.datas li')].at(-1)?.textContent?.trim()).toBe('agora');
+    expect(el.querySelector('.rotulo-meta')?.textContent).toContain('Meta');
+    expect(el.querySelector('.barra.atual.andamento')).not.toBeNull(); // 1 treino, abaixo da meta: listrada
+  });
+});
