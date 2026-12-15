@@ -1,5 +1,5 @@
 import { Sessao } from './models';
-import { calcularResumo, dataISO, descansoMedio, gerarInsights, inicioSemana, recordesDaSessao, sequenciaSemanas, treinosPorDia, volumeSessao } from './stats';
+import { calcularResumo, dataISO, descansoMedio, gerarInsights, inicioSemana, recordesDaSessao, sequenciaSemanas, serieDeTreinos, treinosPorDia, volumeSessao } from './stats';
 
 /** Soma `n` dias a uma data yyyy-mm-dd. */
 function dia(iso: string, n = 0): string {
@@ -187,5 +187,38 @@ describe('descansoMedio', () => {
   it('aparece no resumo', () => {
     const r = calcularResumo([comDescanso(undefined, 80)], new Date(2026, 9, 21), 3);
     expect(r.descansoMedio).toBe(80);
+  });
+});
+
+describe('serieDeTreinos', () => {
+  const s = (data: string) => ({ id: data, data, fichaId: 'f', fichaNome: 'A', concluidaEm: 0, registros: [] }) as Sessao;
+  const hoje = new Date(2026, 11, 15); // terça, 15/12/2026
+
+  it('semanas: 8 barras, a última é a semana de hoje', () => {
+    const r = serieDeTreinos([s('2026-12-14'), s('2026-12-15'), s('2026-12-08')], 'semanas', 0, hoje, 4);
+    expect(r.barras.length).toBe(8);
+    expect(r.barras.at(-1)).toEqual(jasmine.objectContaining({ chave: '2026-12-14', treinos: 2, atual: true, meta: 4 }));
+    expect(r.barras.at(-2)?.treinos).toBe(1);
+  });
+
+  it('semanas: o deslocamento recua 8 semanas e nenhuma barra é "atual"', () => {
+    const r = serieDeTreinos([s('2026-10-20')], 'semanas', 1, hoje, 4);
+    expect(r.barras.some((b) => b.atual)).toBeFalse();
+    expect(r.barras.at(-1)?.chave).toBe('2026-10-19'); // segunda 14/12 menos 8 semanas
+    expect(r.barras.at(-1)?.treinos).toBe(1);
+  });
+
+  it('meses: 6 e 12 barras, meta proporcional aos dias do mês', () => {
+    const seis = serieDeTreinos([s('2026-12-01'), s('2026-11-30')], 'seis-meses', 0, hoje, 4);
+    expect(seis.barras.length).toBe(6);
+    expect(seis.barras.at(-1)).toEqual(jasmine.objectContaining({ chave: '2026-12', treinos: 1, atual: true, meta: 18 }));
+    expect(seis.barras.at(-2)).toEqual(jasmine.objectContaining({ chave: '2026-11', treinos: 1, meta: 17 }));
+    expect(serieDeTreinos([], 'ano', 0, hoje, 4).barras.length).toBe(12);
+  });
+
+  it('meses: o deslocamento recua a janela inteira', () => {
+    const r = serieDeTreinos([], 'ano', 1, hoje, 4);
+    expect(r.barras[0].chave).toBe('2025-01');
+    expect(r.barras.at(-1)?.chave).toBe('2025-12');
   });
 });

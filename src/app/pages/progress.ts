@@ -15,7 +15,7 @@ import { MedidasGrafico } from '../core/medidas-grafico';
 import { PesoGrafico } from '../core/peso-grafico';
 import { caloriasDaSessao, caloriasNoMes, kcalTexto } from '../core/calorias';
 import { PesoService } from '../core/peso.service';
-import { calcularResumo, dataISO, gerarInsights, volumeSessao } from '../core/stats';
+import { PeriodoTreinos, calcularResumo, dataISO, gerarInsights, serieDeTreinos, volumeSessao } from '../core/stats';
 
 const CHAVE_DISPENSADAS = 'app-workout:mensagens-dispensadas:v1';
 const LETRAS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
@@ -162,17 +162,49 @@ function lerDispensadas(): string[] {
         </div>
       </div>
 
-      <article class="card" aria-labelledby="t-sem">
-        <h2 id="t-sem" class="rot">Últimas 8 semanas</h2>
-        <ol class="barras">
+      <article class="card sem" aria-labelledby="t-sem">
+        <div class="sem__topo">
+          <h2 id="t-sem" class="rot">{{ resumoBarras().titulo }}</h2>
+          <div class="periodos" role="radiogroup" aria-label="Período do gráfico de treinos">
+            @for (p of periodosTreinos; track p.valor) {
+              <button type="button" role="radio" [attr.aria-checked]="periodoTreinos() === p.valor" (click)="escolherPeriodo(p.valor)">{{ p.rotulo }}</button>
+            }
+          </div>
+        </div>
+        <p class="grande">{{ resumoBarras().total }} <small>{{ resumoBarras().total === 1 ? 'treino' : 'treinos' }} {{ resumoBarras().emQuanto }}</small></p>
+        <div class="navegar">
+          <button type="button" class="seta" aria-label="Período anterior" (click)="moverTreinos(1)">‹</button>
+          <span class="janela" aria-live="polite">{{ resumoBarras().inicio }} – {{ resumoBarras().fim }}</span>
+          <button type="button" class="seta" aria-label="Período seguinte" [disabled]="deslocTreinos() === 0" (click)="moverTreinos(-1)">›</button>
+        </div>
+        @if (resumoBarras().comparacao; as c) {
+          <span class="pilula" [class.pilula--baixo]="c.menos">{{ c.texto }}</span>
+        }
+        <div class="plot">
+          <ol class="barras" [class.barras--muitas]="barras().length > 8">
+            @for (b of barras(); track b.inicio) {
+              <li [attr.aria-label]="b.descricao">
+                <span class="barra" [class.meta-ok]="b.ok" [class.andamento]="b.atual && !b.ok" [class.atual]="b.atual" [style.height.%]="b.altura"></span>
+                @if (b.treinos > 0) {
+                  <span class="num-barra" [style.bottom.%]="b.altura">{{ b.treinos }}</span>
+                }
+              </li>
+            }
+          </ol>
+          <span class="linha-meta" [style.bottom.%]="resumoBarras().alturaMeta"></span>
+          <span class="rotulo-meta" [style.bottom.%]="resumoBarras().alturaMeta">Meta {{ resumoBarras().metaLinha }}</span>
+        </div>
+        <ol class="datas" [class.barras--muitas]="barras().length > 8" [style.grid-template-columns]="'repeat(' + barras().length + ', minmax(0, 1fr))'" aria-hidden="true">
           @for (b of barras(); track b.inicio) {
-            <li [attr.aria-label]="b.descricao">
-              <span class="barra" [class.atual]="b.atual" [class.meta-ok]="b.treinos >= resumo().metaSemanal" [style.height.%]="b.altura" [style.min-height.px]="b.treinos ? 20 : null">{{ b.treinos || '' }}</span>
-              <span class="apoio" aria-hidden="true">{{ b.rotulo }}</span>
-            </li>
+            <li>{{ b.atual ? 'agora' : b.rotulo }}</li>
           }
         </ol>
-        <p class="apoio">Barras cheias indicam semanas em que você bateu a meta.</p>
+        <dl class="resumo-sem">
+          <div><dt>Média</dt><dd>{{ resumoBarras().media }}</dd></div>
+          <div><dt>Melhor</dt><dd>{{ resumoBarras().melhor }}</dd></div>
+          <div><dt>Na meta</dt><dd>{{ resumoBarras().naMeta }} de {{ resumoBarras().fechadas }}</dd></div>
+        </dl>
+        <p class="apoio">Barras cheias bateram a meta. A semana ou o mês em andamento aparece listrado para não parecer fraco.</p>
       </article>
 
       <app-mapa-muscular [historico]="historico()" />
@@ -241,11 +273,34 @@ function lerDispensadas(): string[] {
     .num { gap: 2px; }
     .num strong { font-family: var(--font-display); font-size: 24px; line-height: 1.1; }
     .num span { font-size: 12px; line-height: 1.3; }
-    .barras { list-style: none; margin: 0; padding: 0; height: 88px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; align-items: end; }
-    .barras li { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; font-size: 11px; }
-    .barra { width: 100%; min-height: 4px; border-radius: 6px; background: var(--line); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; line-height: 1; color: var(--ink); overflow: hidden; }
-    .barra.meta-ok { background: var(--progresso); color: var(--card); }
-    .barra.atual { outline: 2px solid var(--accent-ink); outline-offset: 1px; }
+    .sem { gap: 8px; }
+    .sem__topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .sem__topo .rot { margin: 0; }
+    .periodos { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--soft); }
+    .periodos button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .periodos button[aria-checked='true'] { background: var(--ink-bg); color: var(--accent); }
+    .navegar { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .seta { min-width: 44px; min-height: 44px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 22px; font-weight: 700; line-height: 1; }
+    .seta:disabled { opacity: 0.35; }
+    .janela { font-size: 13px; font-weight: 700; color: var(--muted); min-width: 110px; text-align: center; }
+    .pilula { align-self: flex-start; padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); font-size: 13px; font-weight: 700; color: var(--accent-ink); }
+    .pilula--baixo { background: var(--soft); color: var(--muted); }
+    .plot { position: relative; height: 110px; margin-top: 20px; border-bottom: 1px solid var(--soft); }
+    .barras { list-style: none; margin: 0; padding: 0; height: 100%; display: flex; gap: 8px; }
+    .barras li { flex: 1; min-width: 0; }
+    .barras--muitas { gap: 4px !important; }
+    .barras li { position: relative; height: 100%; }
+    .barra { position: absolute; left: 0; right: 0; bottom: 0; min-height: 4px; border-radius: 9px 9px 3px 3px; background: color-mix(in srgb, var(--accent-ink) 20%, transparent); }
+    .barra.meta-ok { background: linear-gradient(var(--accent-ink), color-mix(in srgb, var(--accent-ink) 70%, #000)); }
+    .barra.andamento { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent-ink) 38%, transparent) 0 6px, color-mix(in srgb, var(--accent-ink) 14%, transparent) 6px 12px); }
+    .barra.atual { outline: 2px dashed var(--accent-ink); outline-offset: 1px; }
+    .num-barra { position: absolute; left: 0; right: 0; margin-bottom: 4px; text-align: center; font-size: 13px; font-weight: 700; line-height: 1; color: var(--ink); }
+    .linha-meta { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed #e0a21a; pointer-events: none; }
+    .rotulo-meta { position: absolute; right: 0; margin-bottom: 4px; padding: 0 3px; border-radius: 4px; background: var(--card); font-size: 11px; font-weight: 700; line-height: 1.3; color: color-mix(in srgb, #e0a21a 60%, var(--ink)); pointer-events: none; }
+    .datas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: center; font-size: 11px; color: var(--muted); }
+    .resumo-sem { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; }
+    .resumo-sem dt { font-size: 12px; color: var(--muted); }
+    .resumo-sem dd { margin: 2px 0 0; font-size: 15px; font-weight: 700; color: var(--ink); }
     .recordes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
     .recordes li { display: flex; justify-content: space-between; gap: 12px; }
     button:disabled { cursor: default; }
@@ -378,20 +433,79 @@ export class Progress {
       });
   });
 
+  protected readonly periodosTreinos: { valor: PeriodoTreinos; rotulo: string }[] = [
+    { valor: 'semanas', rotulo: 'Semanas' },
+    { valor: 'seis-meses', rotulo: '6 meses' },
+    { valor: 'ano', rotulo: 'Ano' },
+  ];
+  protected readonly periodoTreinos = signal<PeriodoTreinos>('semanas');
+  /** Quantas janelas para trás: 0 é a que termina hoje. */
+  protected readonly deslocTreinos = signal(0);
+  private readonly serieTreinos = computed(() =>
+    serieDeTreinos(this.historico(), this.periodoTreinos(), this.deslocTreinos(), this.hoje, this.meta()),
+  );
+
+  protected escolherPeriodo(p: PeriodoTreinos): void {
+    this.periodoTreinos.set(p);
+    this.deslocTreinos.set(0);
+  }
+
+  protected moverTreinos(passo: number): void {
+    this.deslocTreinos.update((n) => Math.max(0, n + passo));
+  }
+
   protected readonly barras = computed(() => {
-    const semanas = this.resumo().ultimasSemanas;
-    const max = Math.max(this.resumo().metaSemanal, ...semanas.map((s) => s.treinos), 1);
-    return semanas.map((s, i) => {
-      const [a, m, d] = s.inicio.split('-').map(Number);
+    const barras = this.serieTreinos().barras;
+    const mensal = this.periodoTreinos() !== 'semanas';
+    const max = Math.max(...barras.map((b) => Math.max(b.meta, b.treinos)), 1);
+    return barras.map((b) => {
+      const [a, m, d] = mensal ? [b.chave.slice(0, 4), Number(b.chave.slice(5)), 0] : b.chave.split('-').map(Number);
+      const quando = mensal ? `${b.rotulo} de ${a}` : `Semana de ${d}/${m}/${a}`;
       return {
-        inicio: s.inicio,
-        treinos: s.treinos,
-        atual: i === semanas.length - 1,
-        altura: Math.max(4, Math.round((s.treinos / max) * 100)),
-        rotulo: `${d}/${m}`,
-        descricao: `Semana de ${d}/${m}/${a}: ${s.treinos} ${s.treinos === 1 ? 'treino' : 'treinos'}`,
+        inicio: b.chave,
+        treinos: b.treinos,
+        ok: b.treinos >= b.meta,
+        atual: b.atual,
+        altura: Math.round((b.treinos / max) * 100),
+        rotulo: b.rotulo,
+        descricao: `${quando}: ${b.treinos} ${b.treinos === 1 ? 'treino' : 'treinos'}`,
       };
     });
+  });
+
+  /** Totais do gráfico de barras. A barra em andamento fica fora das contagens "na meta" e da comparação. */
+  protected readonly resumoBarras = computed(() => {
+    const serie = this.serieTreinos();
+    const mensal = this.periodoTreinos() !== 'semanas';
+    const barras = serie.barras;
+    const max = Math.max(...barras.map((b) => Math.max(b.meta, b.treinos)), 1);
+    const metaLinha = Math.round(barras.reduce((t, b) => t + b.meta, 0) / barras.length);
+    const treinos = barras.map((b) => b.treinos);
+    const total = treinos.reduce((t, n) => t + n, 0);
+    const fechadas = barras.filter((b) => !b.atual);
+    const dif = (fechadas.at(-1)?.treinos ?? 0) - (fechadas.at(-2)?.treinos ?? 0);
+    const anterior = mensal ? 'mês anterior' : 'semana anterior';
+    const que = mensal ? 'que no' : 'que na';
+    const comparacao =
+      fechadas.length < 2 || (fechadas.at(-1)?.treinos === 0 && fechadas.at(-2)?.treinos === 0)
+        ? null
+        : dif === 0
+          ? { texto: `Igual ao ${anterior}`, menos: false }
+          : { texto: `${dif > 0 ? '↑' : '↓'} ${Math.abs(dif)} ${Math.abs(dif) === 1 ? 'treino' : 'treinos'} ${dif > 0 ? 'a mais' : 'a menos'} ${que} ${anterior}`, menos: dif < 0 };
+    return {
+      titulo: mensal ? 'Treinos por mês' : 'Treinos por semana',
+      emQuanto: `em ${barras.length} ${mensal ? 'meses' : 'semanas'}`,
+      inicio: serie.inicio,
+      fim: serie.fim,
+      total,
+      media: (total / treinos.length).toLocaleString('pt-BR', { maximumFractionDigits: 1 }),
+      melhor: Math.max(...treinos),
+      naMeta: fechadas.filter((b) => b.treinos >= b.meta).length,
+      fechadas: fechadas.length,
+      metaLinha,
+      alturaMeta: (metaLinha / max) * 100,
+      comparacao,
+    };
   });
 
   protected readonly recordes = computed(() =>
