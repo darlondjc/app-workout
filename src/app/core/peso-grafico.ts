@@ -43,13 +43,18 @@ function escolherRotulos(xs: number[]): Set<number> {
         <h2 id="t-peso-graf" class="rot">Evolução do peso</h2>
         <div class="periodos" role="radiogroup" aria-label="Período do gráfico">
           @for (p of periodos; track p.valor) {
-            <button type="button" role="radio" [attr.aria-checked]="periodo() === p.valor" (click)="periodo.set(p.valor)">{{ p.rotulo }}</button>
+            <button type="button" role="radio" [attr.aria-checked]="periodo() === p.valor" (click)="escolher(p.valor)">{{ p.rotulo }}</button>
           }
         </div>
       </div>
 
       @if (atual(); as a) {
         <p class="grande">{{ kg(a.kg) }} <small>kg · {{ data(a.data) }}</small></p>
+        <div class="navegar">
+          <button type="button" class="seta" aria-label="Período anterior" (click)="mover(1)">‹</button>
+          <span class="janela" aria-live="polite">{{ grafico().inicio }} – {{ grafico().fim }}</span>
+          <button type="button" class="seta" aria-label="Período seguinte" [disabled]="deslocamento() === 0" (click)="mover(-1)">›</button>
+        </div>
         @if (grafico().pontos.length > 0) {
           <p class="apoio variacao" [class.variacao--vazia]="grafico().variacao === null">{{ textoVariacao() }}</p>
           <svg class="grafico" [attr.viewBox]="'0 0 ' + largura + ' ' + altura" role="img" [attr.aria-label]="descricao()">
@@ -61,9 +66,12 @@ function escolherRotulos(xs: number[]): Set<number> {
               <path class="linha-peso" [attr.d]="grafico().caminho" />
             }
             @for (p of grafico().pontos; track $index) {
+              <line class="guia" [attr.x1]="p.cx" [attr.x2]="p.cx" [attr.y1]="p.cy" [attr.y2]="altura - MARGEM_BASE_Y" />
               <circle class="ponto-peso" [attr.cx]="p.cx" [attr.cy]="p.cy" r="4" />
               @if (p.mostrar) {
                 <text class="valor" [attr.x]="p.cx" [attr.y]="p.cy - 9" [attr.text-anchor]="p.ancora">{{ kg(p.kg) }}</text>
+              }
+              @if (p.mostrarData) {
                 <text class="eixo data-ponto" [attr.x]="p.cx" [attr.y]="altura - 6" [attr.text-anchor]="p.ancora">{{ p.rotulo }}</text>
               }
             }
@@ -72,7 +80,7 @@ function escolherRotulos(xs: number[]): Set<number> {
             <p class="apoio nota">Cada ponto é a média do mês.</p>
           }
         } @else {
-          <p class="apoio">Nenhum registro {{ nomePeriodo() }}.{{ somenteLeitura() ? '' : ' Registre o peso em Perfil.' }}</p>
+          <p class="apoio">Nenhum registro {{ nomePeriodo() }}.{{ somenteLeitura() || deslocamento() > 0 ? '' : ' Registre o peso em Perfil.' }}</p>
         }
       } @else if (somenteLeitura()) {
         <p class="apoio">Ainda não há registros de peso.</p>
@@ -94,6 +102,11 @@ function escolherRotulos(xs: number[]): Set<number> {
     .variacao { margin: 0; font-weight: 700; color: var(--ink); }
     .variacao--vazia { font-weight: 400; color: var(--muted); }
     .nota { font-size: 12px; margin: 0; }
+    .navegar { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .seta { min-width: 44px; min-height: 44px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 22px; font-weight: 700; line-height: 1; }
+    .seta:disabled { opacity: 0.35; }
+    .janela { font-size: 13px; font-weight: 700; color: var(--muted); min-width: 110px; text-align: center; }
+    .guia { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
     .grafico { width: 100%; height: auto; display: block; }
     .grade { stroke: var(--soft); stroke-width: 1; }
     .valor { font-size: 11px; font-weight: 700; fill: var(--ink); font-family: var(--font); }
@@ -118,9 +131,22 @@ export class PesoGrafico {
   protected readonly altura = ALTURA;
   protected readonly margem = MARGEM;
   private readonly hoje = new Date();
+  protected readonly MARGEM_BASE_Y = MARGEM.base;
+  /** Quantos períodos para trás: 0 é o período que termina hoje. */
+  protected readonly deslocamento = signal(0);
+  /** Data em que a janela termina: `hoje` recuado de uma semana, 30 dias ou 12 meses por passo. */
+  private readonly referencia = computed(() => {
+    const n = this.deslocamento();
+    const h = this.hoje;
+    switch (this.periodo()) {
+      case 'semana': return new Date(h.getFullYear(), h.getMonth(), h.getDate() - 7 * n);
+      case 'mes': return new Date(h.getFullYear(), h.getMonth(), h.getDate() - 30 * n);
+      case 'ano': return new Date(h.getFullYear() - n, h.getMonth(), 1);
+    }
+  });
 
   protected readonly grafico = computed(() => {
-    const s = serieDePeso(this.lista(), this.periodo(), this.hoje);
+    const s = serieDePeso(this.lista(), this.periodo(), this.referencia());
     const folga = s.maximo - s.minimo < 0.5 ? 1 : (s.maximo - s.minimo) * 0.2;
     const min = s.minimo - folga;
     const max = s.maximo + folga;
@@ -128,9 +154,11 @@ export class PesoGrafico {
     const y = (kg: number) => MARGEM.topo + (1 - (kg - min) / (max - min)) * (ALTURA - MARGEM.topo - MARGEM.base);
     const base = s.pontos.map((p) => ({ cx: x(p.x), cy: y(p.kg), kg: p.kg, rotulo: p.rotulo }));
     const mostrados = escolherRotulos(base.map((p) => p.cx));
+    const datas = escolherRotulos(base.map((p) => p.cx));
     const pontos = base.map((p, i) => ({
       ...p,
       mostrar: mostrados.has(i),
+      mostrarData: datas.has(i),
       ancora: p.cx < MARGEM.esq + 16 ? 'start' : p.cx > LARGURA - MARGEM.dir - 16 ? 'end' : 'middle',
     }));
     const caminho = pontos.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.cx.toFixed(1)} ${p.cy.toFixed(1)}`).join(' ');
@@ -159,11 +187,21 @@ export class PesoGrafico {
     return `Gráfico do peso: ${n} ${n === 1 ? 'registro' : 'registros'}, entre ${formatarKg(g.minimo)} e ${formatarKg(g.maximo)} kg. ${this.textoVariacao()}`;
   });
 
+  protected escolher(p: PeriodoPeso): void {
+    this.periodo.set(p);
+    this.deslocamento.set(0);
+  }
+
+  protected mover(passo: number): void {
+    this.deslocamento.update((n) => Math.max(0, n + passo));
+  }
+
   protected irParaAjustes(): void {
     void this.injector.get(Router).navigateByUrl('/perfil');
   }
 
   protected nomePeriodo(): string {
+    if (this.deslocamento() > 0) return 'neste período';
     return { semana: 'nesta semana', mes: 'neste mês', ano: 'neste ano' }[this.periodo()];
   }
 
