@@ -38,13 +38,11 @@
     }
   ],
   "appData": {
-    "versao": "1.38.0",
-    "titulo": "Menu Mais e sua conta sempre à mão",
+    "versao": "1.39.0",
+    "titulo": "Desempenho e Medidas em páginas separadas",
     "novidades": [
-      "Stats e Ajustes agora ficam no menu Mais (⋯), na barra de baixo, cada um na sua página.",
-      "Sua foto aparece no canto superior das telas: é só tocar nela para abrir o Perfil. No Perfil, o botão de sair fica nesse mesmo canto.",
-      "Ao rolar a tela, o topo mostra o nome da página, o ícone do app e a sua foto. As telas internas ganharam também o botão de voltar.",
-      "Se você fechar a janela de login do Google, dá para tentar de novo na hora. E tocar no botão com a janela aberta traz a mesma janela de volta."
+      "A antiga página Stats virou duas, no menu Mais (⋯): Desempenho, com calendário, medalhas, treinos e recordes, e Medidas, com peso, massa muscular e as outras medidas do corpo.",
+      "Não há mais o seletor Treino e Saúde dentro da página: cada assunto tem a sua."
     ]
   }
 }

@@ -37,8 +37,11 @@
       </button>
     </nav>
     <nav id="menu-mais" class="mais" popover #mais aria-label="Mais opções">
-      <a routerLink="/stats" routerLinkActive="ativa" ariaCurrentWhenActive="page" (click)="mais.hidePopover()">
-        <app-icon name="chart" [size]="20" /> Stats
+      <a routerLink="/desempenho" routerLinkActive="ativa" ariaCurrentWhenActive="page" (click)="mais.hidePopover()">
+        <app-icon name="chart" [size]="20" /> Desempenho
+      </a>
+      <a routerLink="/medidas" routerLinkActive="ativa" ariaCurrentWhenActive="page" (click)="mais.hidePopover()">
+        <app-icon name="scale" [size]="20" /> Medidas
       </a>
       <a routerLink="/ajustes" routerLinkActive="ativa" ariaCurrentWhenActive="page" (click)="mais.hidePopover()">
         <app-icon name="settings" [size]="20" /> Ajustes
