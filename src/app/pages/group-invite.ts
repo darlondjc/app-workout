@@ -1,3 +1,5 @@
+import { BarraTopo } from '../core/barra-topo';
+import { ContaLink } from '../core/conta-link';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import qrcode from 'qrcode-generator';
@@ -12,10 +14,11 @@ import { Carregando } from '../core/spinner';
 /** Convite para um grupo: compartilhar o link, copiar, mostrar QR code e escolher quem pode entrar. */
 @Component({
   selector: 'app-group-invite',
-  imports: [RouterLink, Avatar, Dialogo, Icon, Carregando],
+  imports: [BarraTopo, ContaLink, RouterLink, Avatar, Dialogo, Icon, Carregando],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
+      <app-barra-topo titulo="Convidar" style="margin-bottom: -14px" [comVoltar]="true" (voltar)="nav.voltar('/grupo/' + id())"><app-conta-link [tamanho]="34" /></app-barra-topo>
       <header class="topo">
         <button type="button" class="fechar" aria-label="Fechar" (click)="nav.voltar('/grupo/' + id())"><app-icon name="close" [size]="22" [stroke]="2.2" /></button>
       </header>

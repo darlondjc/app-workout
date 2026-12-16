@@ -1,14 +1,14 @@
 import { BarraTopo } from '../core/barra-topo';
 import { MESES_MAX, MESES_MIN } from '../core/ciclo';
 import { PlanService } from '../core/plan.service';
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { ChangelogService } from '../core/changelog.service';
 import { CloudService } from '../core/cloud.service';
 import { Avatar } from '../core/avatar';
 import { Dialogo } from '../core/dialogo';
 import { FotoBotao } from '../core/foto-botao';
-import { Icon, IconName } from '../core/icon';
+import { ContaLink } from '../core/conta-link';
+import { Icon } from '../core/icon';
 import { MedidasRegistro } from '../core/medidas-registro';
 import { PesoRegistro } from '../core/peso-registro';
 import { SocialService } from '../core/social.service';
@@ -21,16 +21,29 @@ type Aba = 'dados' | 'stats' | 'ajustes';
 
 @Component({
   selector: 'app-settings',
-  imports: [Icon, Carregando, Avatar, Dialogo, FotoBotao, PesoRegistro, MedidasRegistro, BarraTopo, PerfilStats],
+  imports: [ContaLink, Icon, Carregando, Avatar, Dialogo, FotoBotao, PesoRegistro, MedidasRegistro, BarraTopo, PerfilStats],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
-      <app-barra-topo titulo="Perfil" />
+      <app-barra-topo [titulo]="titulos[aba()]">
+        @if (aba() !== 'dados') {
+          <app-conta-link [tamanho]="34" />
+        } @else if (nuvem.usuario()) {
+          <button type="button" class="sair-icone" tabindex="-1" aria-label="Sair da conta" (click)="confirmando.set(true)">
+            <app-icon name="logout" [size]="20" [stroke]="2.2" />
+          </button>
+        }
+      </app-barra-topo>
       <header class="cabeca">
-        <h1 class="titulo">Perfil</h1>
+        <h1 class="titulo">{{ titulos[aba()] }}</h1>
+        @if (aba() === 'dados' && nuvem.usuario()) {
+          <button type="button" class="sair-icone" aria-label="Sair da conta" (click)="confirmando.set(true)">
+            <app-icon name="logout" [size]="22" [stroke]="2.2" />
+          </button>
+        }
       </header>
 
-      @switch (abaAtiva()) {
+      @switch (aba()) {
         @case ('dados') {
       <article class="card bloco" aria-labelledby="t-conta">
         <h2 id="t-conta" class="sub">Conta</h2>
@@ -72,22 +85,13 @@ type Aba = 'dados' | 'stats' | 'ajustes';
           @if (nuvem.erro()) {
             <p class="apoio erro" role="alert">{{ nuvem.erro() }}</p>
           }
-          <button type="button" class="btn btn--escuro" [disabled]="nuvem.ocupado()" (click)="nuvem.entrar()">
-            {{ nuvem.ocupado() ? 'Entrando…' : 'Entrar com Google' }}
-          </button>
+          <button type="button" class="btn btn--escuro" (click)="nuvem.entrar()">Entrar com Google</button>
         }
       </article>
 
       <app-peso-registro />
       <app-medidas-registro />
 
-      @if (nuvem.usuario()) {
-        <article class="card bloco">
-          <button type="button" class="sair-conta" (click)="confirmando.set(true)">
-            <app-icon name="logout" [size]="20" [stroke]="2.2" /> Sair da conta
-          </button>
-        </article>
-      }
         }
         @case ('stats') {
           <app-perfil-stats />
@@ -251,15 +255,6 @@ type Aba = 'dados' | 'stats' | 'ajustes';
 
         }
       }
-
-      <nav class="abas" role="tablist" aria-label="Seções do perfil">
-        @for (a of abas; track a.chave) {
-          <button type="button" role="tab" class="aba" [attr.aria-selected]="abaAtiva() === a.chave" (click)="escolherAba(a.chave)">
-            <app-icon [name]="a.icone" [size]="20" [stroke]="2.2" />
-            <span>{{ a.rotulo }}</span>
-          </button>
-        }
-      </nav>
 
       @if (fotoAberta()) {
         @if (nuvem.usuario(); as u) {
@@ -425,56 +420,25 @@ type Aba = 'dados' | 'stats' | 'ajustes';
       font-size: 14px;
       line-height: 1.4;
     }
-    .page { padding-bottom: 76px; }
-    /* Abas flutuantes logo acima da barra inferior do app (84px) */
-    .abas {
-      position: fixed;
-      z-index: 9;
-      bottom: calc(84px + 12px + env(safe-area-inset-bottom));
-      /* O app tem no máximo 480px de largura e fica centralizado. */
-      left: max(16px, calc(50% - 240px + 16px));
-      right: max(16px, calc(50% - 240px + 16px));
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 4px;
-      padding: 4px;
-      border-radius: 999px;
-      background: var(--card);
-      box-shadow: 0 0 0 1px var(--line), 0 8px 22px rgba(20, 23, 26, 0.14);
-    }
-    .aba {
-      min-height: 44px;
-      display: inline-flex;
+    .cabeca {
+      display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: 0;
-      border-radius: 999px;
-      background: transparent;
-      color: var(--muted);
-      font: inherit;
-      font-size: 14px;
-      font-weight: 600;
+      justify-content: space-between;
+      gap: 12px;
     }
-    .aba[aria-selected='true'] {
-      background: var(--ink-bg);
-      color: #fff;
-    }
-    .aba[aria-selected='true'] app-icon {
-      color: var(--accent);
-    }
-    .sair-conta {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      min-height: 44px;
+    .sair-icone {
+      flex: none;
+      width: 44px;
+      height: 44px;
       padding: 0;
       border: 0;
-      background: transparent;
+      border-radius: 50%;
+      background: var(--soft);
       color: var(--perigo);
-      font: inherit;
-      font-size: 15px;
-      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
     }
     .cabeca {
       display: flex;
@@ -570,23 +534,9 @@ type Aba = 'dados' | 'stats' | 'ajustes';
   `,
 })
 export class Settings {
-  /** A aba vem da URL (`/perfil?aba=stats`), para os atalhos e o botão voltar levarem à aba certa. */
-  readonly aba = input<string>('dados');
-  protected readonly abaAtiva = linkedSignal<Aba>(() => {
-    const a = this.aba();
-    return a === 'stats' || a === 'ajustes' ? a : 'dados';
-  });
-  protected readonly abas: { chave: Aba; rotulo: string; icone: IconName }[] = [
-    { chave: 'dados', rotulo: 'Dados', icone: 'user' },
-    { chave: 'stats', rotulo: 'Stats', icone: 'chart' },
-    { chave: 'ajustes', rotulo: 'Ajustes', icone: 'settings' },
-  ];
-  private readonly router = inject(Router);
-
-  protected escolherAba(chave: Aba): void {
-    this.abaAtiva.set(chave);
-    void this.router.navigate([], { queryParams: { aba: chave === 'dados' ? null : chave }, queryParamsHandling: 'merge', replaceUrl: true });
-  }
+  /** Qual página: vem do `data` da rota (/perfil, /stats ou /ajustes). */
+  readonly aba = input<Aba>('dados');
+  protected readonly titulos: Record<Aba, string> = { dados: 'Perfil', stats: 'Stats', ajustes: 'Ajustes' };
 
   protected readonly tema = inject(TemaService);
   protected readonly temas: { valor: PreferenciaTema; rotulo: string }[] = [

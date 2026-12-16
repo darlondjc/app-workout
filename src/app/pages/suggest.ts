@@ -1,3 +1,5 @@
+import { BarraTopo } from '../core/barra-topo';
+import { ContaLink } from '../core/conta-link';
 import { Esqueleto } from '../core/esqueleto';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -17,10 +19,11 @@ import { ToastService } from '../core/toast.service';
 
 @Component({
   selector: 'app-suggest',
-  imports: [Esqueleto, RouterLink, Icon],
+  imports: [BarraTopo, ContaLink, Esqueleto, RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
+      <app-barra-topo titulo="Sugerir ficha" [comVoltar]="true" (voltar)="nav.voltar('/fichas')"><app-conta-link [tamanho]="34" /></app-barra-topo>
       <header>
         <button type="button" class="voltar" (click)="nav.voltar('/fichas')"><app-icon name="back" [size]="18" [stroke]="2.2" /> Voltar</button>
         <h1 class="titulo">Sugerir ficha</h1>

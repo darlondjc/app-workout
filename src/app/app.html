@@ -5,8 +5,11 @@
 }
 
 <div class="quadro" [class.com-abas]="mostrarAbas()">
-  <main>
+  <main [class.com-conta]="mostrarConta()">
     <router-outlet />
+    @if (mostrarConta()) {
+      <app-conta-link class="conta-canto" [class.conta-canto--foto]="naFoto()" [class.conta-canto--treino]="noTreino()" />
+    }
   </main>
 
   @if (mostrarAbas()) {
@@ -29,13 +32,16 @@
         </span>
         Social
       </a>
-      <a routerLink="/perfil" routerLinkActive="ativa">
-        @if (nuvem.usuario(); as u) {
-          <app-avatar [usuario]="u" [tamanho]="24" />
-        } @else {
-          <app-icon name="settings" />
-        }
-        Perfil
+      <button type="button" popovertarget="menu-mais" [class.ativa]="maisAtivo()">
+        <app-icon name="more-h" /> Mais
+      </button>
+    </nav>
+    <nav id="menu-mais" class="mais" popover #mais aria-label="Mais opções">
+      <a routerLink="/stats" routerLinkActive="ativa" ariaCurrentWhenActive="page" (click)="mais.hidePopover()">
+        <app-icon name="chart" [size]="20" /> Stats
+      </a>
+      <a routerLink="/ajustes" routerLinkActive="ativa" ariaCurrentWhenActive="page" (click)="mais.hidePopover()">
+        <app-icon name="settings" [size]="20" /> Ajustes
       </a>
     </nav>
   }
@@ -48,7 +54,7 @@
         <span>{{ update.pronta()?.titulo || 'Toque em Atualizar para usar.' }}</span>
       </div>
       <button type="button" class="atualizacao__botao" (click)="update.atualizar()">Atualizar</button>
-      <button type="button" class="atualizacao__fechar" aria-label="Agora não. Atualize depois no Perfil" (click)="update.dispensar()">
+      <button type="button" class="atualizacao__fechar" aria-label="Agora não. Atualize depois em Ajustes" (click)="update.dispensar()">
         <app-icon name="close" [size]="18" [stroke]="2.4" />
       </button>
     </div>

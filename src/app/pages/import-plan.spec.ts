@@ -1,5 +1,8 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { CloudService } from '../core/cloud.service';
+import { SocialService } from '../core/social.service';
 import { ImportPlan } from './import-plan';
 
 describe('ImportPlan', () => {
@@ -19,7 +22,7 @@ describe('ImportPlan', () => {
   };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: CloudService, useValue: { usuario: signal(null) } }, { provide: SocialService, useValue: {} }] });
     navegar = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
     fixture = TestBed.createComponent(ImportPlan);
     fixture.detectChanges();

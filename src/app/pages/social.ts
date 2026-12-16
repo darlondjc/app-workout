@@ -1,3 +1,4 @@
+import { ContaLink } from '../core/conta-link';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Avatar } from '../core/avatar';
@@ -13,11 +14,11 @@ import { Carregando } from '../core/spinner';
 /** Aba Social: os grupos de que a pessoa faz parte e os amigos mais chegados. A timeline e o convite ficam na tela de cada grupo. */
 @Component({
   selector: 'app-social',
-  imports: [RouterLink, Avatar, AvatarGrupo, BarraTopo, Icon, Carregando, QrLeitor],
+  imports: [ContaLink, RouterLink, Avatar, AvatarGrupo, BarraTopo, Icon, Carregando, QrLeitor],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
-      <app-barra-topo titulo="Social" />
+      <app-barra-topo titulo="Social"><app-conta-link [tamanho]="34" /></app-barra-topo>
       <header class="cabeca">
         <div>
           <p class="apoio">Treine junto</p>

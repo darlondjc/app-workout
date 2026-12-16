@@ -24,7 +24,13 @@
   border-top: 1px solid var(--soft);
   z-index: 10;
 
-  a {
+  a,
+  button {
+    border: 0;
+    padding: 0;
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
     min-height: 56px;
     display: flex;
     flex-direction: column;
@@ -38,6 +44,33 @@
     &.ativa {
       color: var(--ink);
       font-weight: 700;
+    }
+  }
+}
+
+.mais {
+  position: fixed;
+  inset: auto max(12px, calc(50% - 228px)) calc(80px + env(safe-area-inset-bottom)) auto;
+  margin: 0;
+  min-width: 180px;
+  padding: 6px;
+  border: 1px solid var(--soft);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+
+  a {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+    border-radius: 12px;
+    font-weight: 600;
+
+    &.ativa {
+      background: var(--soft);
     }
   }
 }

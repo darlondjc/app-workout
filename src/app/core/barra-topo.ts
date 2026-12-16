@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject, input, output } from '@angular/core';
+import { Icon } from './icon';
 
 /**
  * Barra que aparece no topo conforme a tela rola: título à esquerda e, à direita, o que for projetado (foto, botão).
@@ -9,15 +10,21 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRe
  */
 @Component({
   selector: 'app-barra-topo',
+  imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { 'aria-hidden': 'true' },
   template: `
     <div class="barra">
-      <span class="antes"><ng-content select="[antes]" /></span>
-      <span class="nome" [class.com-icone]="!!icone()">{{ titulo() }}</span>
-      @if (icone(); as src) {
-        <img class="icone" [src]="src" alt="" width="30" height="30" />
-      }
+      <span class="antes">
+        @if (comVoltar()) {
+          <button type="button" class="voltar-barra" tabindex="-1" aria-label="Voltar" (click)="voltar.emit()">
+            <app-icon name="back" [size]="18" [stroke]="2.2" />
+          </button>
+        }
+        <ng-content select="[antes]" />
+      </span>
+      <span class="nome">{{ titulo() }}</span>
+      <img class="icone" src="icons/icon-96x96.png" alt="" width="30" height="30" />
       <span class="acao"><ng-content /></span>
     </div>
   `,
@@ -85,8 +92,25 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRe
       transform: translate3d(0, calc((1 - var(--p, 0)) * 8px * var(--mov)), 0);
       will-change: opacity, transform;
     }
-    .nome.com-icone {
+    /* O título termina antes da logo, que fica no centro. */
+    .nome {
       max-width: calc(50% - 36px);
+    }
+    .barra:has(.antes > *) .nome {
+      max-width: calc(50% - 92px);
+      font-size: 17px;
+    }
+    .voltar-barra {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: var(--soft);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     /* Ícone do app no centro da barra, entrando junto com o resto. */
     .icone {
@@ -102,7 +126,10 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRe
     }
     .acao {
       flex: none;
+      margin-left: auto;
       display: flex;
+      align-items: center;
+      gap: 8px;
       opacity: calc((var(--p, 0) - 0.3) / 0.7);
       transform: scale(calc(0.8 + var(--p, 0) * 0.2));
       will-change: opacity, transform;
@@ -116,8 +143,9 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRe
 })
 export class BarraTopo {
   readonly titulo = input.required<string>();
-  /** Imagem opcional mostrada no centro da barra (por exemplo, o ícone do app). */
-  readonly icone = input<string | null>(null);
+  /** Mostra o botão de voltar antes do título; a tela decide para onde em `(voltar)`. */
+  readonly comVoltar = input(false);
+  readonly voltar = output();
   /** Quanto a tela precisa rolar para a barra começar a aparecer, e a distância até ela ficar inteira. */
   readonly inicio = input(62);
   readonly distancia = input(46);

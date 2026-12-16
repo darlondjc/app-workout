@@ -1,3 +1,5 @@
+import { BarraTopo } from '../core/barra-topo';
+import { ContaLink } from '../core/conta-link';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { codigoDoTexto } from '../core/ficha-link';
@@ -11,10 +13,11 @@ import { NavegacaoService } from '../core/navegacao.service';
  */
 @Component({
   selector: 'app-import-plan',
-  imports: [Icon, QrLeitor],
+  imports: [BarraTopo, ContaLink, Icon, QrLeitor],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
+      <app-barra-topo titulo="Importar ficha" style="margin-bottom: -14px" [comVoltar]="true" (voltar)="nav.voltar('/fichas/nova')"><app-conta-link [tamanho]="34" /></app-barra-topo>
       <header>
         <button type="button" class="voltar" (click)="nav.voltar('/fichas/nova')"><app-icon name="back" [size]="18" [stroke]="2.2" /> Voltar</button>
         <h1 class="titulo">Importar ficha</h1>

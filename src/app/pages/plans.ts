@@ -1,3 +1,4 @@
+import { ContaLink } from '../core/conta-link';
 import { BarraTopo } from '../core/barra-topo';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, signal } from '@angular/core';
@@ -14,11 +15,11 @@ import { ToastService } from '../core/toast.service';
 
 @Component({
   selector: 'app-plans',
-  imports: [Confirmacao, FichaCompartilhar, RouterLink, BarraTopo, Icon, NgTemplateOutlet],
+  imports: [ContaLink, Confirmacao, FichaCompartilhar, RouterLink, BarraTopo, Icon, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
-      <app-barra-topo titulo="Fichas" />
+      <app-barra-topo titulo="Fichas"><app-conta-link [tamanho]="34" /></app-barra-topo>
       <header>
         <h1 class="titulo">Fichas</h1>
         <p class="apoio">

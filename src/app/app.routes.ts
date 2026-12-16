@@ -1,9 +1,12 @@
 import { inject } from '@angular/core';
-import { Router, Routes } from '@angular/router';
+import { CanActivateFn, Router, Routes } from '@angular/router';
 import { logado } from './core/auth.guard';
 
-/** As estatísticas da própria pessoa agora são a aba Stats do Perfil; os atalhos antigos levam para lá. */
-export const paraStats = () => inject(Router).parseUrl('/perfil?aba=stats');
+/** Stats e Ajustes já foram abas do Perfil; os links antigos (`/perfil?aba=stats`) levam às páginas próprias. */
+export const semAbas: CanActivateFn = (rota) => {
+  const aba = rota.queryParamMap.get('aba');
+  return aba === 'stats' || aba === 'ajustes' ? inject(Router).parseUrl(`/${aba}`) : true;
+};
 
 export const routes: Routes = [
   {
@@ -133,13 +136,27 @@ export const routes: Routes = [
     title: 'Amigo · App Workout',
     loadComponent: () => import('./pages/friend-join').then((m) => m.FriendJoin),
   },
-  { path: 'progresso', redirectTo: paraStats },
-  { path: 'ajustes', redirectTo: 'perfil' },
-  { path: 'estatisticas', redirectTo: paraStats },
+  { path: 'progresso', redirectTo: 'stats' },
+  { path: 'estatisticas', redirectTo: 'stats' },
   {
     path: 'perfil',
-    canActivate: [logado],
+    canActivate: [semAbas, logado],
     title: 'Perfil · App Workout',
+    data: { aba: 'dados' },
+    loadComponent: () => import('./pages/settings').then((m) => m.Settings),
+  },
+  {
+    path: 'stats',
+    canActivate: [logado],
+    title: 'Stats · App Workout',
+    data: { aba: 'stats' },
+    loadComponent: () => import('./pages/settings').then((m) => m.Settings),
+  },
+  {
+    path: 'ajustes',
+    canActivate: [logado],
+    title: 'Ajustes · App Workout',
+    data: { aba: 'ajustes' },
     loadComponent: () => import('./pages/settings').then((m) => m.Settings),
   },
   {

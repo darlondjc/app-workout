@@ -34,7 +34,7 @@ describe('Home — card do treino de hoje', () => {
 
   it('a semana leva ao calendário das estatísticas', () => {
     const a = el().querySelector('a.semana-link') as HTMLAnchorElement;
-    expect(a.getAttribute('href')).toBe('/perfil?aba=stats');
+    expect(a.getAttribute('href')).toBe('/stats');
     expect(a.querySelector('ol.semana')).toBeTruthy();
   });
 
