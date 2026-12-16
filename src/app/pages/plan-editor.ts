@@ -1,3 +1,4 @@
+import { ContaLink } from '../core/conta-link';
 import { dataCurta, diasParaVencer, somarDias, textoDoPrazo } from '../core/ciclo';
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -43,7 +44,7 @@ type BlocoDaTela = BlocoSolo | BlocoPar;
 
 @Component({
   selector: 'app-plan-editor',
-  imports: [BarraTopo, Confirmacao, FichaCompartilhar, RouterLink, Icon],
+  imports: [ContaLink, BarraTopo, Confirmacao, FichaCompartilhar, RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:click)': 'fecharMenu()', '(document:keydown.escape)': 'fecharMenu()' },
   template: `
@@ -58,6 +59,7 @@ type BlocoDaTela = BlocoSolo | BlocoPar;
               <app-icon name="share" [size]="18" [stroke]="2.2" />
             </button>
           }
+          <app-conta-link [tamanho]="34" />
         </app-barra-topo>
         <header>
           <div class="topo-editor">

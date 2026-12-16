@@ -1,3 +1,5 @@
+import { BarraTopo } from '../core/barra-topo';
+import { ContaLink } from '../core/conta-link';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Avatar } from '../core/avatar';
@@ -21,10 +23,11 @@ type Aba = 'timeline' | 'estatisticas';
  */
 @Component({
   selector: 'app-member-stats',
-  imports: [RouterLink, Avatar, Dialogo, Icon, MedalhasGaleria, MedalhasFaixa, Carregando, EventoCard, Progress],
+  imports: [BarraTopo, ContaLink, RouterLink, Avatar, Dialogo, Icon, MedalhasGaleria, MedalhasFaixa, Carregando, EventoCard, Progress],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page" [class.page--abas]="amigo()">
+      <app-barra-topo [titulo]="perfil()?.nome ?? 'Estatísticas'" [style.margin-bottom.px]="amigo() ? -10 : -16" [comVoltar]="true" (voltar)="nav.voltar('/social')"><app-conta-link [tamanho]="34" /></app-barra-topo>
       <header class="cabeca">
         <button type="button" class="voltar" aria-label="Voltar" (click)="nav.voltar('/social')"><app-icon name="back" [size]="20" [stroke]="2.2" /></button>
         @if (perfil(); as p) {

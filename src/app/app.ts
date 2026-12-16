@@ -11,8 +11,8 @@ import {
   RouterOutlet,
 } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { Avatar } from './core/avatar';
 import { CloudService } from './core/cloud.service';
+import { ContaLink } from './core/conta-link';
 import { Icon } from './core/icon';
 import { NavegacaoService } from './core/navegacao.service';
 import { TemaService } from './core/tema.service';
@@ -24,7 +24,7 @@ import { UpdateService } from './core/update.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Avatar],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, ContaLink],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -114,6 +114,13 @@ export class App {
 
   /** Não interrompe o treino em andamento com o aviso de atualização. */
   protected readonly mostrarAviso = computed(() => !this.url().startsWith('/treino') && !this.deEntrada());
+
+  protected readonly maisAtivo = computed(() => /^\/(stats|ajustes)([?#]|$)/.test(this.url()));
+
+  /** Avatar no canto de todas as telas, menos a Início (tem o seu) e o Perfil (ali fica o sair). */
+  protected readonly mostrarConta = computed(() => !!this.nuvem.usuario() && !this.deEntrada() && !/^\/(perfil)?([?#]|$)/.test(this.url()));
+  protected readonly naFoto = computed(() => this.url().startsWith('/exercicio'));
+  protected readonly noTreino = computed(() => this.url().startsWith('/treino/'));
 
   /** A barra de abas some nas telas de foco (detalhe do exercício e treino). */
   protected readonly mostrarAbas = computed(() => {

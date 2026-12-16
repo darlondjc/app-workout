@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { CloudService } from '../core/cloud.service';
 import { SocialService } from '../core/social.service';
 import { GroupInvite } from './group-invite';
 
@@ -13,6 +14,7 @@ describe('GroupInvite', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        { provide: CloudService, useValue: { usuario: signal(null) } },
         {
           provide: SocialService,
           useValue: {

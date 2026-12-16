@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { CloudService } from '../core/cloud.service';
 import { SocialService } from '../core/social.service';
 import { UpdateService } from '../core/update.service';
@@ -52,73 +52,52 @@ describe('Settings', () => {
     fixture.detectChanges();
   }
 
-  const abas = () => [...el().querySelectorAll('nav.abas [role="tab"]')] as HTMLButtonElement[];
-  const aba = (rotulo: string) => abas().find((a) => a.textContent!.trim() === rotulo)!;
-  const abrirAba = (rotulo: string) => {
-    aba(rotulo).click();
+  const abrir = (aba: string) => {
+    fixture.componentRef.setInput('aba', aba);
     fixture.detectChanges();
   };
 
-  it('tem as abas Dados, Stats e Ajustes acima da barra inferior, começando em Dados', () => {
+  it('o Perfil traz só os dados, sem abas', () => {
     criar(false);
-    expect(abas().map((a) => a.textContent!.trim())).toEqual(['Dados', 'Stats', 'Ajustes']);
-    expect(aba('Dados').getAttribute('aria-selected')).toBe('true');
+    expect(q('[role="tablist"]')).toBeNull();
+    expect(q('h1')?.textContent).toBe('Perfil');
     expect(q('#t-conta')).not.toBeNull();
     expect(q('.resumo')).toBeNull();
   });
 
-  it('trocar de aba guarda a escolha na URL, sem empilhar histórico', () => {
+  it('Stats é uma página própria', () => {
     criar(false);
-    const navegar = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
-    abrirAba('Stats');
-    expect(navegar).toHaveBeenCalledWith([], jasmine.objectContaining({ queryParams: { aba: 'stats' }, replaceUrl: true }));
-    abrirAba('Dados');
-    expect(navegar).toHaveBeenCalledWith([], jasmine.objectContaining({ queryParams: { aba: null } }));
-  });
-
-  it('não há mais o ícone de estatísticas no topo: elas são a aba Stats', () => {
-    criar(false);
-    expect(q('a.estatisticas')).toBeNull();
-    abrirAba('Stats');
+    abrir('stats');
+    expect(q('h1')?.textContent).toBe('Stats');
     expect(q('app-perfil-stats')).not.toBeNull();
     expect(q('#t-conta')).toBeNull();
   });
 
-  it('Ajustes traz aparência, fichas, privacidade e versão; Dados não', () => {
+  it('Ajustes traz aparência, fichas e versão; o Perfil não', () => {
     criar(true);
     expect(q('#t-tema')).toBeNull();
-    abrirAba('Ajustes');
+    abrir('ajustes');
+    expect(q('h1')?.textContent).toBe('Ajustes');
     expect(q('#t-tema')).not.toBeNull();
     expect(q('#t-fichas')).not.toBeNull();
     expect(q('#t-versao')).not.toBeNull();
     expect(q('#t-conta')).toBeNull();
   });
 
-  it('a aba pode vir da URL', () => {
-    criar(false);
-    fixture.componentRef.setInput('aba', 'ajustes');
-    fixture.detectChanges();
-    expect(aba('Ajustes').getAttribute('aria-selected')).toBe('true');
-    expect(q('#t-versao')).not.toBeNull();
-    fixture.componentRef.setInput('aba', 'qualquer-coisa');
-    fixture.detectChanges();
-    expect(aba('Dados').getAttribute('aria-selected')).toBe('true');
-  });
-
-  it('mostra "Sair da conta" na aba Dados só com a conta conectada', () => {
+  it('mostra o ícone de sair no canto do Perfil só com a conta conectada', () => {
     criar(true);
-    expect(q('.sair-conta')?.textContent).toContain('Sair da conta');
+    expect(q('header .sair-icone')?.getAttribute('aria-label')).toBe('Sair da conta');
     expect(q('#t-conta')?.textContent?.trim()).toBe('Conta');
   });
 
   it('sem conta não mostra o botão de sair', () => {
     criar(false);
-    expect(q('.sair-conta')).toBeNull();
+    expect(q('header .sair-icone')).toBeNull();
   });
 
   it('pede confirmação antes de sair', () => {
     criar(true);
-    q('.sair-conta')!.click();
+    q('header .sair-icone')!.click();
     fixture.detectChanges();
     expect(q('app-dialogo')?.textContent).toContain('Sair da conta?');
   });
@@ -134,7 +113,7 @@ describe('Settings', () => {
 
   it('resume a versão atual e guarda as anteriores no link', () => {
     criar(true);
-    abrirAba('Ajustes');
+    abrir('ajustes');
     expect(q('.resumo')?.textContent).toContain('Novidade atual');
     expect(q('.resumo')?.textContent).toContain('Item B');
     const link = q('.historico > summary');

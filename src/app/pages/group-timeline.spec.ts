@@ -85,6 +85,7 @@ describe('Group — rolagem infinita da timeline', () => {
         {
           provide: SocialService,
           useValue: {
+            meuUsuario: () => null,
             ativo: signal(true),
             erro: signal(''),
             gruposCarregados: signal(true),

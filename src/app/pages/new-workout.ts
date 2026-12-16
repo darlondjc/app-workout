@@ -1,3 +1,5 @@
+import { BarraTopo } from '../core/barra-topo';
+import { ContaLink } from '../core/conta-link';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ExerciseService, GRUPOS } from '../core/exercise.service';
@@ -9,10 +11,11 @@ import { gruposFaltantes, listaEm } from '../core/treino-do-dia';
 /** Acrescenta um treino a uma ficha que já existe: monta do zero, pede um treino sugerido ou completa o que falta na ficha. */
 @Component({
   selector: 'app-new-workout',
-  imports: [RouterLink, Icon],
+  imports: [BarraTopo, ContaLink, RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
+      <app-barra-topo titulo="Adicionar treino" style="margin-bottom: -14px" [comVoltar]="true" (voltar)="nav.voltar('/fichas')"><app-conta-link [tamanho]="34" /></app-barra-topo>
       <header>
         <button type="button" class="voltar" (click)="nav.voltar('/fichas')"><app-icon name="back" [size]="18" [stroke]="2.2" /> Voltar</button>
         <h1 class="titulo">Adicionar treino</h1>

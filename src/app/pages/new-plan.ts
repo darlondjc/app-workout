@@ -1,3 +1,5 @@
+import { BarraTopo } from '../core/barra-topo';
+import { ContaLink } from '../core/conta-link';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Icon, IconName } from '../core/icon';
@@ -14,10 +16,11 @@ interface Caminho {
 /** Ponto de partida para criar uma ficha: três caminhos, cada um com a sua explicação. */
 @Component({
   selector: 'app-new-plan',
-  imports: [RouterLink, Icon],
+  imports: [BarraTopo, ContaLink, RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
+      <app-barra-topo titulo="Nova ficha" style="margin-bottom: -14px" [comVoltar]="true" (voltar)="nav.voltar('/fichas')"><app-conta-link [tamanho]="34" /></app-barra-topo>
       <header>
         <button type="button" class="voltar" (click)="nav.voltar('/fichas')"><app-icon name="back" [size]="18" [stroke]="2.2" /> Voltar</button>
         <h1 class="titulo">Nova ficha</h1>
@@ -68,7 +71,7 @@ interface Caminho {
       <aside class="card aviso" aria-label="Como a ficha nova funciona">
         <p class="apoio">
           A ficha vale por <strong>{{ plans.mesesPadrao() }} {{ plans.mesesPadrao() === 1 ? 'mês' : 'meses' }}</strong>. Você pode mudar a data de fim
-          dela depois, e a duração padrão fica em Perfil.
+          dela depois, e a duração padrão fica em Ajustes.
         </p>
         @if (atuais(); as a) {
           <p class="apoio">

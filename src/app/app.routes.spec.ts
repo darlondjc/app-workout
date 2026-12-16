@@ -1,18 +1,26 @@
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
-import { paraStats, routes } from './app.routes';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, convertToParamMap, provideRouter } from '@angular/router';
+import { routes, semAbas } from './app.routes';
 
-describe('rotas das estatísticas', () => {
+describe('rotas de Perfil, Stats e Ajustes', () => {
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
 
-  it('paraStats leva ao Perfil na aba Stats', () => {
-    const destino = TestBed.runInInjectionContext(() => paraStats());
-    expect(TestBed.inject(Router).serializeUrl(destino)).toBe('/perfil?aba=stats');
+  const destino = (query: Record<string, string>) => {
+    const rota = { queryParamMap: convertToParamMap(query) } as ActivatedRouteSnapshot;
+    const r = TestBed.runInInjectionContext(() => semAbas(rota, {} as RouterStateSnapshot));
+    return r === true ? true : TestBed.inject(Router).serializeUrl(r as never);
+  };
+
+  it('os links das abas antigas levam às páginas próprias', () => {
+    expect(destino({ aba: 'stats' })).toBe('/stats');
+    expect(destino({ aba: 'ajustes' })).toBe('/ajustes');
+    expect(destino({})).toBeTrue();
+    expect(destino({ aba: '/outro' })).toBeTrue();
   });
 
-  it('os caminhos antigos /estatisticas e /progresso redirecionam para a aba Stats', () => {
+  it('os caminhos antigos /estatisticas e /progresso redirecionam para /stats', () => {
     for (const caminho of ['estatisticas', 'progresso']) {
-      expect(routes.find((r) => r.path === caminho)?.redirectTo).toBe(paraStats);
+      expect(routes.find((r) => r.path === caminho)?.redirectTo).toBe('stats');
     }
   });
 });

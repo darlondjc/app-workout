@@ -1,3 +1,4 @@
+import { ContaLink } from '../core/conta-link';
 import { Esqueleto } from '../core/esqueleto';
 import { BarraTopo } from '../core/barra-topo';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
@@ -26,11 +27,11 @@ const ESTADO = {
 
 @Component({
   selector: 'app-library',
-  imports: [Esqueleto, RouterLink, BarraTopo, Icon],
+  imports: [ContaLink, Esqueleto, RouterLink, BarraTopo, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
-      <app-barra-topo titulo="Biblioteca" />
+      <app-barra-topo titulo="Biblioteca"><app-conta-link [tamanho]="34" /></app-barra-topo>
       <header>
         @if (ficha()) {
           <button type="button" class="voltar" (click)="nav.voltar('/ficha/' + ficha())">

@@ -1,3 +1,5 @@
+import { BarraTopo } from '../core/barra-topo';
+import { ContaLink } from '../core/conta-link';
 import { Esqueleto } from '../core/esqueleto';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -11,10 +13,11 @@ import { TreinoDoDia, gruposFaltantes, listaEm, treinoDoDia } from '../core/trei
 
 @Component({
   selector: 'app-daily-workout',
-  imports: [Esqueleto, RouterLink, Icon],
+  imports: [BarraTopo, ContaLink, Esqueleto, RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
+      <app-barra-topo [titulo]="modoCompletar() ? 'Completar a ficha' : 'Treino do dia'" [comVoltar]="true" (voltar)="nav.voltar('/fichas')"><app-conta-link [tamanho]="34" /></app-barra-topo>
       <header>
         <button type="button" class="voltar" (click)="nav.voltar('/fichas')"><app-icon name="back" [size]="18" [stroke]="2.2" /> Voltar</button>
         <h1 class="titulo">{{ modoCompletar() ? 'Completar a ficha' : 'Treino do dia' }}</h1>

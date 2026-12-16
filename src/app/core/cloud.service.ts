@@ -30,6 +30,8 @@ export class CloudService {
   readonly social = signal<{ uid: string; api: SocialBackend; nuvem: NuvemBackend } | null>(null);
 
   private backend?: FirebaseBackend;
+  /** Ações em andamento: uma tentativa de login cancelada não pode desligar o `ocupado` da seguinte. */
+  private emCurso = 0;
   private sinc?: Sincronizador;
   private iniciando?: Promise<void>;
   private resolverPronto!: () => void;
@@ -102,6 +104,7 @@ export class CloudService {
 
   private async executar(acao: () => Promise<unknown>): Promise<void> {
     this.erro.set('');
+    this.emCurso++;
     this.ocupado.set(true);
     try {
       await this.iniciar();
@@ -112,7 +115,7 @@ export class CloudService {
         this.erro.set(this.mensagem(codigo));
       }
     } finally {
-      this.ocupado.set(false);
+      this.ocupado.set(--this.emCurso > 0);
     }
   }
 

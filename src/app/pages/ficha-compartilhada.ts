@@ -1,3 +1,5 @@
+import { BarraTopo } from '../core/barra-topo';
+import { ContaLink } from '../core/conta-link';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ExerciseService } from '../core/exercise.service';
@@ -9,10 +11,11 @@ import { ToastService } from '../core/toast.service';
 /** Abre um link de ficha (`/ficha-compartilhada?d=…`): mostra o que vem nela e deixa a pessoa decidir se adiciona. */
 @Component({
   selector: 'app-ficha-compartilhada',
-  imports: [RouterLink, Carregando],
+  imports: [BarraTopo, ContaLink, RouterLink, Carregando],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
+      <app-barra-topo titulo="Ficha compartilhada" style="margin-bottom: -14px"><app-conta-link [tamanho]="34" /></app-barra-topo>
       @if (ex.error()) {
         <div class="card bloco">
           <h1 class="sub">Não foi possível abrir a ficha</h1>

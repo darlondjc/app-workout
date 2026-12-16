@@ -1,6 +1,6 @@
 <section class="page">
   @if (nuvem.usuario(); as u) {
-    <app-barra-topo [titulo]="primeiroNome() || 'Início'" icone="icons/icon-96x96.png">
+    <app-barra-topo [titulo]="primeiroNome() || 'Início'">
       <a class="barra-conta" routerLink="/perfil" tabindex="-1">
         <app-avatar [usuario]="social.meuUsuario() ?? u" [tamanho]="34" />
       </a>
@@ -18,7 +18,7 @@
     }
   </header>
 
-  <a class="semana-link" routerLink="/perfil" [queryParams]="{ aba: 'stats' }">
+  <a class="semana-link" routerLink="/stats">
   <ol class="semana" [class.semana--meta]="metaBatida()" [attr.aria-label]="metaBatida() ? 'Semana de treinos. Meta da semana batida' : 'Semana de treinos'">
     @for (d of semana(); track d.data) {
       <li>

@@ -212,6 +212,33 @@ p {
   gap: 16px;
 }
 
+/* Avatar no canto superior direito (app.html): as telas abrem espaço para ele. */
+main.com-conta {
+  position: relative;
+}
+.conta-canto {
+  position: absolute;
+  z-index: 4;
+  top: 28px;
+  right: 20px;
+}
+.conta-canto--foto {
+  top: 20px;
+}
+.conta-canto--treino {
+  top: 12px;
+}
+main.com-conta .page > header,
+main.com-conta .treino > header.topo {
+  padding-right: 56px;
+}
+main.com-conta .page:not(:has(header)) {
+  padding-top: 84px;
+}
+main.com-conta app-exercise-detail .trocar-btn {
+  right: 76px;
+}
+
 .titulo {
   font-family: var(--font-display);
   font-weight: 700;

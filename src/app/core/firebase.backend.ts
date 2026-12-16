@@ -2,6 +2,7 @@ import type { FirebaseOptions } from 'firebase/app';
 import type { Auth } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
 import { FirebaseSocial } from './firebase.social';
+import { JanelaLogin } from './janela-login';
 import { Sessao } from './models';
 import { Cancelar, DocEstado, NuvemBackend, Provedor, Usuario } from './sync';
 
@@ -19,6 +20,8 @@ const limpo = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
 /** Firebase carregado sob demanda (fica fora do pacote inicial). */
 export class FirebaseBackend implements NuvemBackend {
+  private readonly janela = new JanelaLogin();
+
   private constructor(
     private readonly m: Fb,
     private readonly auth: Auth,
@@ -62,7 +65,7 @@ export class FirebaseBackend implements NuvemBackend {
     const { GoogleAuthProvider, signInWithPopup, signInWithRedirect } = this.m.auth;
     const provedor = new GoogleAuthProvider();
     try {
-      await signInWithPopup(this.auth, provedor);
+      await this.janela.abrir(() => signInWithPopup(this.auth, provedor));
     } catch (e) {
       const codigo = (e as { code?: string }).code;
       if (codigo === 'auth/popup-blocked' || codigo === 'auth/operation-not-supported-in-this-environment') {

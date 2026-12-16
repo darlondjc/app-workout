@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export type IconName =
   | 'user'
   | 'more'
+  | 'more-h'
   | 'home'
   | 'search'
   | 'clipboard'
@@ -121,6 +122,11 @@ export type IconName =
           <circle cx="12" cy="5" r="1" />
           <circle cx="12" cy="12" r="1" />
           <circle cx="12" cy="19" r="1" />
+        }
+        @case ('more-h') {
+          <circle cx="5" cy="12" r="1" />
+          <circle cx="12" cy="12" r="1" />
+          <circle cx="19" cy="12" r="1" />
         }
         @case ('close') {
           <path d="M6 6l12 12M18 6L6 18" />
