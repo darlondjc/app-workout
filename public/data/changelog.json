@@ -1,5 +1,14 @@
 [
   {
+    "versao": "1.39.0",
+    "data": "2026-12-16",
+    "titulo": "Desempenho e Medidas em páginas separadas",
+    "itens": [
+      "A antiga página Stats virou duas, no menu Mais (⋯): Desempenho, com calendário, medalhas, treinos e recordes, e Medidas, com peso, massa muscular e as outras medidas do corpo.",
+      "Não há mais o seletor Treino e Saúde dentro da página: cada assunto tem a sua."
+    ]
+  },
+  {
     "versao": "1.38.0",
     "data": "2026-12-16",
     "titulo": "Menu Mais e sua conta sempre à mão",
