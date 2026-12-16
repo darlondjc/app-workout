@@ -8,7 +8,7 @@ import { RegistroPeso, Sessao } from '../core/models';
 import { PlanService } from '../core/plan.service';
 import { SessaoDetalhe } from '../core/sessao-detalhe';
 import { SessaoPropria } from '../core/sessao-propria';
-import { LIMITE_SESSOES_MEMBRO, SocialService } from '../core/social.service';
+import { SocialService } from '../core/social.service';
 import { CHAVE_META, lerMeta, metaPadrao } from '../core/meta';
 import { MapaMuscular } from '../core/mapa-muscular';
 import { MedidasGrafico } from '../core/medidas-grafico';
@@ -34,40 +34,39 @@ function lerDispensadas(): string[] {
   imports: [ExercicioDialogo, Icon, SessaoDetalhe, SessaoPropria, Dialogo, PesoGrafico, MedidasGrafico, MapaMuscular],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="pagina" [class.pagina--calendario-primeiro]="calendarioPrimeiro()">
+    <section class="pagina">
       <article class="card meta" aria-labelledby="t-meta">
         <div class="meta__topo">
-          <h2 id="t-meta" class="rot">Meta da semana</h2>
+          <h2 id="t-meta" class="titulo-cartao">Esta semana</h2>
           @if (editavel()) {
-            <div class="passo" role="group" aria-label="Treinos por semana">
+            <div class="passo" role="group" aria-label="Meta de treinos por semana">
+              <span class="apoio">Meta</span>
               <button type="button" aria-label="Diminuir a meta" [disabled]="resumo().metaSemanal <= 1" (click)="mudarMeta(-1)">−</button>
               <span>{{ resumo().metaSemanal }}×</span>
               <button type="button" aria-label="Aumentar a meta" [disabled]="resumo().metaSemanal >= 7" (click)="mudarMeta(1)">+</button>
             </div>
           } @else {
-            <span class="passo"><span>{{ resumo().metaSemanal }}× por semana</span></span>
+            <span class="passo"><span>meta {{ resumo().metaSemanal }}× por semana</span></span>
           }
         </div>
-        <p class="grande">{{ resumo().treinosSemana }} <small>de {{ resumo().metaSemanal }} treinos</small></p>
+        <p class="grande">{{ resumo().treinosSemana }} <small>de {{ resumo().metaSemanal }} treinos{{ faltaMeta() }}</small></p>
         <div class="trilha" role="progressbar" aria-label="Treinos da semana" aria-valuemin="0" [attr.aria-valuemax]="resumo().metaSemanal" [attr.aria-valuenow]="resumo().treinosSemana">
           <div class="trilha__cheia" [style.width.%]="percentualMeta()"></div>
         </div>
+        @if (resumo().semanasSeguidas > 0) {
+          <span class="pilula">{{ resumo().semanasSeguidas }} {{ resumo().semanasSeguidas === 1 ? 'semana seguida' : 'semanas seguidas' }} na meta</span>
+        }
+        @for (i of insights(); track i.texto) {
+          <p class="insight" [class]="'insight insight--' + i.tipo">
+            <span class="insight__txt">{{ i.texto }}</span>
+            @if (editavel()) {
+              <button type="button" class="insight__x" aria-label="Dispensar esta mensagem" (click)="dispensar(i.texto)">
+                <app-icon name="close" [size]="16" [stroke]="2.4" />
+              </button>
+            }
+          </p>
+        }
       </article>
-
-      @if (insights().length) {
-        <ul class="insights" aria-label="Motivação">
-          @for (i of insights(); track i.texto) {
-            <li [class]="'insight insight--' + i.tipo">
-              <span class="insight__txt">{{ i.texto }}</span>
-              @if (editavel()) {
-                <button type="button" class="insight__x" aria-label="Dispensar esta mensagem" (click)="dispensar(i.texto)">
-                  <app-icon name="close" [size]="16" [stroke]="2.4" />
-                </button>
-              }
-            </li>
-          }
-        </ul>
-      }
 
       <article class="card calendario" aria-labelledby="t-cal">
         <div class="cal__topo">
@@ -126,8 +125,6 @@ function lerDispensadas(): string[] {
         }
       </article>
 
-      <div class="projetado"><ng-content /></div>
-
       @if (sessaoDoDialogo(); as d) {
         <app-dialogo [titulo]="d.fichaNome || 'Treino'" [subtitulo]="d.dia" (fechar)="sessaoAberta.set(null); exercicioAberto.set(null)">
           @if (editavel()) {
@@ -142,25 +139,24 @@ function lerDispensadas(): string[] {
         <app-exercicio-dialogo [id]="id" (fechar)="exercicioAberto.set(null)" />
       }
 
+      <h2 class="secao">Este mês</h2>
       <div class="numeros">
-        <div class="card num"><strong>{{ resumo().semanasSeguidas }}</strong><span class="apoio">{{ resumo().semanasSeguidas === 1 ? 'semana seguida' : 'semanas seguidas' }} na meta</span></div>
-        <div class="card num"><strong>{{ resumo().totalTreinos }}</strong><span class="apoio">{{ resumo().totalTreinos === 1 ? 'treino' : 'treinos' }} {{ totalParcial() ? 'recentes' : 'no total' }}</span></div>
-        <div class="card num"><strong>{{ volume(resumo().volumeMes) }}</strong><span class="apoio">carga total no mês</span></div>
         <div class="card num">
-          <strong>{{ resumo().diasSemTreinar === null ? '—' : resumo().diasSemTreinar }}</strong>
-          <span class="apoio">{{ resumo().diasSemTreinar === 1 ? 'dia' : 'dias' }} desde o último</span>
+          <strong>{{ resumo().treinosMes }}</strong>
+          <span class="apoio">{{ resumo().treinosMes === 1 ? 'treino' : 'treinos' }} no mês</span>
+          @if (comparacaoMes(); as c) {
+            <span class="delta" [class.delta--baixo]="c.menos">{{ c.texto }}</span>
+          }
         </div>
+        <div class="card num"><strong>{{ volume(resumo().volumeMes) }}</strong><span class="apoio">carga total no mês</span></div>
         @if (kcalMes() !== null) {
-          <div class="card num num--largo">
-            <strong>{{ kcalMes() }}</strong>
-            <span class="apoio">calorias estimadas no mês (a partir do seu peso e da duração dos treinos)</span>
-          </div>
+          <div class="card num"><strong>{{ kcalMes() }}</strong><span class="apoio">calorias estimadas no mês</span></div>
         }
-        <div class="card num num--largo">
-          <strong>{{ duracao(resumo().descansoMedio) }}</strong>
-          <span class="apoio">tempo médio entre séries</span>
-        </div>
+        <div class="card num"><strong>{{ duracao(resumo().descansoMedio) }}</strong><span class="apoio">descanso médio entre séries</span></div>
       </div>
+      @if (kcalMes() !== null) {
+        <p class="apoio nota-num">Calorias estimadas a partir do seu peso e da duração dos treinos.</p>
+      }
 
       <article class="card sem" aria-labelledby="t-sem">
         <div class="sem__topo">
@@ -204,8 +200,18 @@ function lerDispensadas(): string[] {
           <div><dt>Melhor</dt><dd>{{ resumoBarras().melhor }}</dd></div>
           <div><dt>Na meta</dt><dd>{{ resumoBarras().naMeta }} de {{ resumoBarras().fechadas }}</dd></div>
         </dl>
-        <p class="apoio">Barras cheias bateram a meta. A semana ou o mês em andamento aparece listrado para não parecer fraco.</p>
       </article>
+
+      @if (recordes().length) {
+        <article class="card" aria-labelledby="t-rec">
+          <h2 id="t-rec" class="rot">Recordes do último treino</h2>
+          <ul class="recordes">
+            @for (r of recordes(); track r.exerciseId) {
+              <li><span>{{ r.nome }}</span><strong>{{ r.carga }} kg</strong></li>
+            }
+          </ul>
+        </article>
+      }
 
       <app-mapa-muscular [historico]="historico()" />
 
@@ -218,40 +224,32 @@ function lerDispensadas(): string[] {
         <app-peso-grafico [registros]="p" [somenteLeitura]="true" />
       }
 
-      @if (recordes().length) {
-        <article class="card" aria-labelledby="t-rec">
-          <h2 id="t-rec" class="rot">Recordes do último treino</h2>
-          <ul class="recordes">
-            @for (r of recordes(); track r.exerciseId) {
-              <li><span>{{ r.nome }}</span><strong>{{ r.carga }} kg</strong></li>
-            }
-          </ul>
-        </article>
-      }
+      <div class="projetado"><ng-content /></div>
     </section>
   `,
   styles: `
     .pagina { display: flex; flex-direction: column; gap: 10px; }
     .projetado:empty { display: none; }
-    /* Estatísticas de outra pessoa: o calendário vem primeiro e, em seguida, o que for projetado (as medalhas). */
-    .pagina--calendario-primeiro .calendario { order: -2; }
-    .pagina--calendario-primeiro .projetado { order: -1; }
     .card { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
     .rot { font-size: 14px; font-weight: 500; color: var(--muted); margin: 0; }
     .meta__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .passo { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
     .passo button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); font: inherit; font-size: 18px; }
     .passo span { min-width: 28px; text-align: center; }
+    .titulo-cartao { font-family: var(--font-display); font-size: 18px; margin: 0; }
+    .secao { font-family: var(--font-display); font-size: 18px; margin: 8px 2px 0; }
+    .nota-num { margin: 0 2px; font-size: 12px; }
+    .delta { font-size: 12px; font-weight: 700; color: var(--accent-ink); }
+    .delta--baixo { color: var(--muted); }
+    .numeros .num:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .grande { font-family: var(--font-display); font-size: 32px; font-weight: 700; line-height: 1; margin: 0; }
     .grande small { font-family: var(--font); font-size: 14px; font-weight: 500; color: var(--muted); }
     .trilha { height: 8px; border-radius: 4px; background: var(--soft); overflow: hidden; }
     .trilha__cheia { height: 100%; background: var(--progresso); border-radius: 4px; transition: width 0.25s; }
-    .insights { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-    .insight { display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px; border-radius: 12px; background: var(--card); border-left: 4px solid var(--line); font-size: 14px; line-height: 1.35; }
+    .insight { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--soft); font-size: 14px; line-height: 1.35; }
     .insight__txt { flex: 1; min-width: 0; }
     .insight__x { flex: none; width: 44px; height: 44px; margin: -4px -8px -4px 0; border: 0; border-radius: 50%; background: none; color: var(--muted); display: flex; align-items: center; justify-content: center; }
-    .insight--conquista { border-left-color: var(--accent); background: var(--accent-soft); }
-    .insight--incentivo { border-left-color: var(--ink); }
+    .insight--conquista { background: var(--accent-soft); }
     .cal__topo { display: flex; align-items: center; justify-content: space-between; }
     .mes { font-family: var(--font-display); font-size: 18px; margin: 0; }
     .seta { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--soft); display: flex; align-items: center; justify-content: center; color: var(--ink); }
@@ -269,7 +267,6 @@ function lerDispensadas(): string[] {
     .sessao { display: flex; flex-direction: column; gap: 2px; }
     .ver-treino { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--accent-ink); }
     .numeros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .num--largo { grid-column: 1 / -1; }
     .num { gap: 2px; }
     .num strong { font-family: var(--font-display); font-size: 24px; line-height: 1.1; }
     .num span { font-size: 12px; line-height: 1.3; }
@@ -316,8 +313,6 @@ export class Progress {
   readonly historico = input.required<Sessao[]>();
   /** Só a própria pessoa muda a meta. */
   readonly editavel = input(true);
-  /** Calendário no topo, seguido do que for projetado dentro do componente (usado nas estatísticas de outra pessoa). */
-  readonly calendarioPrimeiro = input(false);
   /** Sem os gráficos de peso e medidas da própria pessoa (ficam na aba Saúde do Perfil). */
   readonly semSaude = input(false);
   /** Peso que um amigo compartilha; sem ele (ou sem ser amigo), o gráfico de peso não aparece nas estatísticas dos outros. */
@@ -369,20 +364,30 @@ export class Progress {
     const total = caloriasNoMes(this.historico(), this.peso.registros(), this.hoje.getFullYear(), this.hoje.getMonth());
     return total === null ? null : kcalTexto(total);
   });
-  /** Do amigo só se leem os treinos mais recentes: com o limite atingido, o total deixa de ser o total. */
-  protected readonly totalParcial = computed(() => !this.editavel() && this.historico().length >= LIMITE_SESSOES_MEMBRO);
   private readonly mensagens = computed(() => gerarInsights(this.resumo(), this.hoje, this.nome()));
   /** Mensagens que a própria pessoa dispensou; uma mensagem nova (texto diferente) aparece de novo. */
   private readonly dispensadas = signal<string[]>(lerDispensadas());
   protected readonly insights = computed(() => {
     const fora = this.dispensadas();
     const lista = this.editavel() ? this.mensagens().filter((m) => !fora.includes(m.texto)) : this.mensagens();
-    return lista.slice(0, 4);
+    return lista.slice(0, 1);
   });
 
   protected dispensar(texto: string): void {
     this.dispensadas.update((l) => (l.includes(texto) ? l : [...l, texto]));
   }
+  protected readonly faltaMeta = computed(() => {
+    const f = this.resumo().metaSemanal - this.resumo().treinosSemana;
+    return f > 0 ? ` · falta${f === 1 ? '' : 'm'} ${f}` : ' · meta batida';
+  });
+  /** Treinos do mês contra o mês passado; some enquanto não há nada para comparar. */
+  protected readonly comparacaoMes = computed(() => {
+    const { treinosMes: a, treinosMesAnterior: b } = this.resumo();
+    if (a === 0 && b === 0) return null;
+    if (a === b) return { texto: 'igual ao mês passado', menos: false };
+    const n = Math.abs(a - b);
+    return { texto: `${a > b ? '↑' : '↓'} ${n} ${a > b ? 'a mais' : 'a menos'} que no mês passado`, menos: a < b };
+  });
   protected readonly percentualMeta = computed(() =>
     Math.min(100, Math.round((this.resumo().treinosSemana / this.resumo().metaSemanal) * 100)),
   );
@@ -490,7 +495,7 @@ export class Progress {
       fechadas.length < 2 || (fechadas.at(-1)?.treinos === 0 && fechadas.at(-2)?.treinos === 0)
         ? null
         : dif === 0
-          ? { texto: `Igual ao ${anterior}`, menos: false }
+          ? { texto: mensal ? 'Igual ao mês anterior' : 'Igual à semana anterior', menos: false }
           : { texto: `${dif > 0 ? '↑' : '↓'} ${Math.abs(dif)} ${Math.abs(dif) === 1 ? 'treino' : 'treinos'} ${dif > 0 ? 'a mais' : 'a menos'} ${que} ${anterior}`, menos: dif < 0 };
     return {
       titulo: mensal ? 'Treinos por mês' : 'Treinos por semana',

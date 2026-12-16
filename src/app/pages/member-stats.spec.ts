@@ -86,19 +86,17 @@ describe('MemberStats', () => {
     expect(el().querySelector('.abas-fixas')).not.toBeNull();
   });
 
-  it('estatísticas: o calendário vem primeiro, depois as medalhas só as conquistadas, em lista horizontal e sem barra de progresso', () => {
+  it('estatísticas: o calendário vem antes das medalhas (que ficam por último), só as conquistadas, em lista horizontal e sem barra de progresso', () => {
     amigo = false;
     conquistas = [
       { id: 'treinos', titulo: 'Treinos', descricao: '', atual: 30, degraus: [], nivel: 'prata', dataDoNivel: null, proximo: { nivel: 'ouro', alvo: 50, conquistado: false, data: null } },
       { id: 'volume', titulo: 'Carga', descricao: '', atual: 0, degraus: [], nivel: null, dataDoNivel: null, proximo: null },
     ];
     criar();
-    const pagina = el().querySelector('.pagina') as HTMLElement;
-    expect(pagina.classList.contains('pagina--calendario-primeiro')).toBeTrue();
     const calendario = el().querySelector('.calendario') as HTMLElement;
     const medalhas = el().querySelector('.projetado') as HTMLElement;
-    expect(getComputedStyle(calendario).order).toBe('-2');
-    expect(getComputedStyle(medalhas).order).toBe('-1');
+    expect(calendario.compareDocumentPosition(medalhas) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(medalhas.nextElementSibling).toBeNull(); // as medalhas fecham a página
     expect(medalhas.querySelector('app-medalhas-faixa')).not.toBeNull();
     expect(medalhas.querySelectorAll('.item').length).toBe(1); // só a conquistada
     expect(medalhas.textContent).toContain('Prata');

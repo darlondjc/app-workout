@@ -32,9 +32,11 @@ describe('Home — card do treino de hoje', () => {
     expect(rotulos()[0]).toBe('Treino de hoje · Treino A');
   });
 
-  it('a semana leva ao calendário das estatísticas', () => {
+  it('o cartão da semana leva ao calendário de Desempenho, com título e convite para tocar', () => {
     const a = el().querySelector('a.semana-link') as HTMLAnchorElement;
-    expect(a.getAttribute('href')).toBe('/stats');
+    expect(a.getAttribute('href')).toBe('/desempenho');
+    expect(a.textContent).toContain('Sua semana');
+    expect(a.textContent).toContain('Ver calendário');
     expect(a.querySelector('ol.semana')).toBeTruthy();
   });
 

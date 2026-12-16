@@ -42,7 +42,7 @@ describe('Progress — mensagens de incentivo dispensáveis', () => {
     xs()[0].click();
     fixture.detectChanges();
     expect(textos()).not.toContain(alvo);
-    expect(textos().length).toBe(Math.min(antes.length - 1, 4));
+    expect(textos().length).toBeLessThanOrEqual(1); // só uma mensagem por vez
     expect(JSON.parse(localStorage.getItem(CHAVE)!)).toContain(alvo);
 
     fixture.destroy();
@@ -167,5 +167,26 @@ describe('Progress — período das barras de treinos', () => {
     clicar('.sem .seta', 0);
     expect(seguinte.disabled).toBeFalse();
     expect(sem.querySelector('.barra.atual')).toBeNull(); // janela passada: nada em andamento
+  });
+});
+
+describe('Progress — organização da tela', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: SocialService, useValue: { publicarMeta: () => undefined } }],
+    });
+  });
+
+  it('começa em "Esta semana", tem no máximo uma mensagem e agrupa os números em "Este mês"', () => {
+    const fixture = TestBed.createComponent(Progress);
+    fixture.componentRef.setInput('historico', [sessao('a')]);
+    fixture.componentRef.setInput('editavel', true);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.pagina > :first-child h2')?.textContent).toContain('Esta semana');
+    expect(el.querySelectorAll('.insight').length).toBeLessThanOrEqual(1);
+    expect(el.querySelector('.secao')?.textContent).toContain('Este mês');
+    expect(el.querySelectorAll('.numeros .num').length).toBeGreaterThanOrEqual(3);
   });
 });
