@@ -1,5 +1,16 @@
 [
   {
+    "versao": "1.38.0",
+    "data": "2026-12-16",
+    "titulo": "Menu Mais e sua conta sempre à mão",
+    "itens": [
+      "Stats e Ajustes agora ficam no menu Mais (⋯), na barra de baixo, cada um na sua página.",
+      "Sua foto aparece no canto superior das telas: é só tocar nela para abrir o Perfil. No Perfil, o botão de sair fica nesse mesmo canto.",
+      "Ao rolar a tela, o topo mostra o nome da página, o ícone do app e a sua foto. As telas internas ganharam também o botão de voltar.",
+      "Se você fechar a janela de login do Google, dá para tentar de novo na hora. E tocar no botão com a janela aberta traz a mesma janela de volta."
+    ]
+  },
+  {
     "versao": "1.37.0",
     "data": "2026-12-15",
     "titulo": "Gráficos mais bonitos e fáceis de ler",

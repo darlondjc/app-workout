@@ -38,14 +38,13 @@
     }
   ],
   "appData": {
-    "versao": "1.37.0",
-    "titulo": "Gráficos mais bonitos e fáceis de ler",
+    "versao": "1.38.0",
+    "titulo": "Menu Mais e sua conta sempre à mão",
     "novidades": [
-      "Os gráficos de peso, medidas e evolução do exercício agora têm curva suave, área em degradê e o último ponto em destaque.",
-      "No peso, a variação aparece em destaque, com o resumo de início, média e menor valor.",
-      "Se você registrou massa muscular, dá para alternar entre Peso e Massa muscular no mesmo gráfico.",
-      "Os treinos por semana viraram barras com a meta tracejada, a semana em andamento listrada e o resumo de média, melhor e quantas bateram a meta.",
-      "O gráfico de treinos agora mostra semanas, 6 meses ou o ano, e as setas voltam no tempo."
+      "Stats e Ajustes agora ficam no menu Mais (⋯), na barra de baixo, cada um na sua página.",
+      "Sua foto aparece no canto superior das telas: é só tocar nela para abrir o Perfil. No Perfil, o botão de sair fica nesse mesmo canto.",
+      "Ao rolar a tela, o topo mostra o nome da página, o ícone do app e a sua foto. As telas internas ganharam também o botão de voltar.",
+      "Se você fechar a janela de login do Google, dá para tentar de novo na hora. E tocar no botão com a janela aberta traz a mesma janela de volta."
     ]
   }
 }
