@@ -65,12 +65,17 @@ describe('Settings', () => {
     expect(q('.resumo')).toBeNull();
   });
 
-  it('Stats é uma página própria', () => {
+  it('Desempenho e Medidas são páginas próprias', () => {
     criar(false);
-    abrir('stats');
-    expect(q('h1')?.textContent).toBe('Stats');
+    abrir('desempenho');
+    expect(q('h1')?.textContent).toBe('Desempenho');
     expect(q('app-perfil-stats')).not.toBeNull();
+    expect(q('app-peso-grafico')).toBeNull();
     expect(q('#t-conta')).toBeNull();
+    abrir('medidas');
+    expect(q('h1')?.textContent).toBe('Medidas');
+    expect(q('app-peso-grafico')).not.toBeNull();
+    expect(q('app-progress')).toBeNull();
   });
 
   it('Ajustes traz aparência, fichas e versão; o Perfil não', () => {

@@ -115,7 +115,7 @@ export class App {
   /** Não interrompe o treino em andamento com o aviso de atualização. */
   protected readonly mostrarAviso = computed(() => !this.url().startsWith('/treino') && !this.deEntrada());
 
-  protected readonly maisAtivo = computed(() => /^\/(stats|ajustes)([?#]|$)/.test(this.url()));
+  protected readonly maisAtivo = computed(() => /^\/(desempenho|medidas|ajustes)([?#]|$)/.test(this.url()));
 
   /** Avatar no canto de todas as telas, menos a Início (tem o seu) e o Perfil (ali fica o sair). */
   protected readonly mostrarConta = computed(() => !!this.nuvem.usuario() && !this.deEntrada() && !/^\/(perfil)?([?#]|$)/.test(this.url()));

@@ -17,7 +17,7 @@ import { Carregando } from '../core/spinner';
 import { UpdateService } from '../core/update.service';
 import { PerfilStats } from './perfil-stats';
 
-type Aba = 'dados' | 'stats' | 'ajustes';
+type Aba = 'dados' | 'desempenho' | 'medidas' | 'ajustes';
 
 @Component({
   selector: 'app-settings',
@@ -93,8 +93,11 @@ type Aba = 'dados' | 'stats' | 'ajustes';
       <app-medidas-registro />
 
         }
-        @case ('stats') {
-          <app-perfil-stats />
+        @case ('desempenho') {
+          <app-perfil-stats secao="desempenho" />
+        }
+        @case ('medidas') {
+          <app-perfil-stats secao="medidas" />
         }
         @case ('ajustes') {
       @if (social.eu(); as eu) {
@@ -534,9 +537,9 @@ type Aba = 'dados' | 'stats' | 'ajustes';
   `,
 })
 export class Settings {
-  /** Qual página: vem do `data` da rota (/perfil, /stats ou /ajustes). */
+  /** Qual página: vem do `data` da rota (/perfil, /desempenho, /medidas ou /ajustes). */
   readonly aba = input<Aba>('dados');
-  protected readonly titulos: Record<Aba, string> = { dados: 'Perfil', stats: 'Stats', ajustes: 'Ajustes' };
+  protected readonly titulos: Record<Aba, string> = { dados: 'Perfil', desempenho: 'Desempenho', medidas: 'Medidas', ajustes: 'Ajustes' };
 
   protected readonly tema = inject(TemaService);
   protected readonly temas: { valor: PreferenciaTema; rotulo: string }[] = [

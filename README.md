@@ -127,7 +127,7 @@ No iPhone, o login dentro do app instalado (tela inicial) pode ser bloqueado pel
 
 ## Progresso
 
-Em **Perfil → aba Stats** (e, para os outros membros, na tela de cada um), o **Progresso** mostra um calendário mensal com os dias treinados (toque em um dia para ver o treino), a meta semanal (ajustável; por padrão é o número de fichas), a sequência de semanas cumprindo a meta, a carga total do mês, o gráfico das últimas 8 semanas e os recordes de carga do último treino. As mensagens de motivação são regras simples sobre esses números (retomada após dias parados, meta batida, sequência, comparação com o mês passado, dia favorito). Os cálculos ficam em `src/app/core/stats.ts`, sem dependências. A meta fica salva só no aparelho.
+Em **Mais → Desempenho** (peso e medidas do corpo ficam em **Mais → Medidas**) (e, para os outros membros, na tela de cada um), o **Progresso** mostra um calendário mensal com os dias treinados (toque em um dia para ver o treino), a meta semanal (ajustável; por padrão é o número de fichas), a sequência de semanas cumprindo a meta, a carga total do mês, o gráfico de treinos por semana ou por mês e os recordes de carga do último treino. As mensagens de motivação são regras simples sobre esses números (retomada após dias parados, meta batida, sequência, comparação com o mês passado, dia favorito). Os cálculos ficam em `src/app/core/stats.ts`, sem dependências. A meta fica salva só no aparelho.
 
 ## Grupos e timeline
 
