@@ -38,11 +38,12 @@
     }
   ],
   "appData": {
-    "versao": "1.39.0",
-    "titulo": "Desempenho e Medidas em páginas separadas",
+    "versao": "1.40.0",
+    "titulo": "Início e Desempenho mais organizados",
     "novidades": [
-      "A antiga página Stats virou duas, no menu Mais (⋯): Desempenho, com calendário, medalhas, treinos e recordes, e Medidas, com peso, massa muscular e as outras medidas do corpo.",
-      "Não há mais o seletor Treino e Saúde dentro da página: cada assunto tem a sua."
+      "Na tela Início, a semana virou o cartão \"Sua semana\", com o botão Ver calendário, o dia de hoje destacado e o progresso da meta dentro dele.",
+      "Em Desempenho, tudo ficou em seções: Esta semana, calendário, Este mês, treinos por semana, músculos e, por último, as medalhas.",
+      "Agora aparece uma só mensagem de incentivo por vez, e os números do mês mostram a comparação com o mês passado."
     ]
   }
 }
