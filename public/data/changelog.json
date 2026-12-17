@@ -1,5 +1,13 @@
 [
   {
+    "versao": "1.43.2",
+    "data": "2026-12-17",
+    "titulo": "Assistente: aviso de urgência em qualquer modo",
+    "itens": [
+      "Se você descrever no chat do assistente um sintoma de alerta, como dor no peito ou falta de ar, ele manda parar o treino e procurar atendimento de urgência, também enquanto as respostas ainda são de exemplo."
+    ]
+  },
+  {
     "versao": "1.43.1",
     "data": "2026-12-17",
     "titulo": "Chat do assistente mais fácil de ler",

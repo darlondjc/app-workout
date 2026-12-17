@@ -26,13 +26,14 @@ export class AssistenteService {
 
   /** Manda a pergunta com o histórico recente e devolve a resposta aos pedaços, conforme chega. */
   async *perguntar(historico: Mensagem[], pergunta: string, ...contextos: string[]): AsyncGenerator<string> {
-    if (this.modoTeste) {
-      yield* respostaEmPedacos(respostaDeExemplo(pergunta));
-      return;
-    }
+    // O encaminhamento de urgência vale em qualquer modo, inclusive no teste, e dispensa o modelo.
     const alerta = respostaAlerta(pergunta);
     if (alerta) {
       yield alerta;
+      return;
+    }
+    if (this.modoTeste) {
+      yield* respostaEmPedacos(respostaDeExemplo(pergunta));
       return;
     }
     if (!FIREBASE_CONFIG) throw new Error('assistente indisponível');
