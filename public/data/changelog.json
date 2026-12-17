@@ -1,5 +1,13 @@
 [
   {
+    "versao": "1.43.0",
+    "data": "2026-12-17",
+    "titulo": "Assistente de treino (protótipo)",
+    "itens": [
+      "No exercício, o botão “Tirar dúvida com o assistente” abre um chat que responde dúvidas de técnica, execução e prevenção de lesão, já sabendo qual exercício você está vendo. O assistente não substitui médico, fisioterapeuta ou profissional de educação física."
+    ]
+  },
+  {
     "versao": "1.42.0",
     "data": "2026-12-17",
     "titulo": "Menu animado e Início mais útil",

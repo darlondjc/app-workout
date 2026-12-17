@@ -162,6 +162,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/settings').then((m) => m.Settings),
   },
   {
+    path: 'assistente',
+    canActivate: [logado],
+    title: 'Assistente · App Workout',
+    loadComponent: () => import('./pages/assistente').then((m) => m.Assistente),
+  },
+  {
     path: 'ajustes',
     canActivate: [logado],
     title: 'Ajustes · App Workout',
