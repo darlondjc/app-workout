@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { montarInstrucao } from './assistente-contexto';
+import { montarInstrucao, respostaAlerta } from './assistente-contexto';
 import { MODO_ASSISTENTE } from './assistente.config';
 import { respostaDeExemplo, respostaEmPedacos } from './assistente-teste';
 import { FIREBASE_CONFIG } from './firebase.config';
@@ -28,6 +28,11 @@ export class AssistenteService {
   async *perguntar(historico: Mensagem[], pergunta: string, ...contextos: string[]): AsyncGenerator<string> {
     if (this.modoTeste) {
       yield* respostaEmPedacos(respostaDeExemplo(pergunta));
+      return;
+    }
+    const alerta = respostaAlerta(pergunta);
+    if (alerta) {
+      yield alerta;
       return;
     }
     if (!FIREBASE_CONFIG) throw new Error('assistente indisponível');

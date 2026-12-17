@@ -50,3 +50,7 @@ Thumbs.db
 # Python
 __pycache__/
 *.pyc
+
+# Rodadas de avaliação do assistente (respostas brutas e mapa modelo/rodada)
+/avaliacao/rodadas/
+/avaliacao/avaliacoes/
