@@ -1,5 +1,15 @@
 [
   {
+    "versao": "1.41.0",
+    "data": "2026-12-17",
+    "titulo": "Início que cabe na tela",
+    "itens": [
+      "Na tela Início, o topo, a semana e o treino de hoje agora cabem de uma vez antes do menu de baixo, em qualquer tamanho de celular.",
+      "Os exercícios do treino de hoje aparecem numa faixa que desliza sozinha, cada um com uma borda fina. Tocar na faixa abre a lista.",
+      "A semana mostra quanto falta para a meta numa linha só."
+    ]
+  },
+  {
     "versao": "1.40.0",
     "data": "2026-12-17",
     "titulo": "Início e Desempenho mais organizados",

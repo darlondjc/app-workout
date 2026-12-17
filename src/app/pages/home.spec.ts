@@ -40,6 +40,30 @@ describe('Home — card do treino de hoje', () => {
     expect(a.querySelector('ol.semana')).toBeTruthy();
   });
 
+  it('a faixa de exercícios mostra todos, sem deslizar quando são poucos', () => {
+    const faixa = el().querySelector('.faixa__trilho') as HTMLElement;
+    expect(faixa.querySelectorAll('img').length).toBe(1);
+    expect(faixa.classList.contains('faixa__trilho--anda')).toBeFalse();
+  });
+
+  it('com 5 exercícios ou mais a faixa desliza sozinha, com uma cópia escondida para o laço', () => {
+    TestBed.resetTestingModule();
+    localStorage.clear();
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.inject(PlanService).criarConjunto('Divisão', [{ nome: 'Peito', itens: ['a', 'b', 'c', 'd', 'e', 'f'].map(item) }]);
+    const f = TestBed.createComponent(Home);
+    f.detectChanges();
+    const faixa = (f.nativeElement as HTMLElement).querySelector('.faixa__trilho') as HTMLElement;
+    expect(faixa.classList.contains('faixa__trilho--anda')).toBeTrue();
+    expect(faixa.querySelectorAll('img').length).toBe(12);
+    expect(faixa.querySelectorAll('img[aria-hidden="true"]').length).toBe(6);
+  });
+
+  it('o cartão da semana traz quanto falta para a meta numa linha só', () => {
+    const texto = el().querySelector('.semana-link')!.textContent!;
+    expect(texto).toMatch(/de \d+ treinos · (falta|faltam) \d+|meta batida/);
+  });
+
   it('treino nunca feito mostra "Ainda não feito"', () => {
     expect(rotulos()).toContain('Ainda não feito');
   });

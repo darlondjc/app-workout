@@ -148,12 +148,12 @@ export class Home {
   protected readonly treinosSemana = computed(() => treinosNaSemana(this.plans.historico(), this.agora));
   /** Meta da semana cumprida: a barra dos dias ganha destaque. */
   protected readonly metaBatida = computed(() => this.treinosSemana() >= this.meta());
-  protected readonly percentualMeta = computed(() => Math.min(100, Math.round((this.treinosSemana() / this.meta()) * 100)));
-  protected readonly textoMeta = computed(() => {
-    const faltam = this.meta() - this.treinosSemana();
-    if (faltam <= 0) return 'Meta da semana batida. Excelente consistência!';
-    return `Faltam ${faltam} ${faltam === 1 ? 'treino' : 'treinos'} para bater a meta.`;
+  /** Complemento curto do "N de M treinos": quanto falta, ou que a meta foi batida. */
+  protected readonly faltaMeta = computed(() => {
+    const falta = this.meta() - this.treinosSemana();
+    return falta <= 0 ? ' · meta batida' : ` · falta${falta === 1 ? '' : 'm'} ${falta}`;
   });
+  protected readonly percentualMeta = computed(() => Math.min(100, Math.round((this.treinosSemana() / this.meta()) * 100)));
 
   private readonly medalhas = inject(MedalhasService);
   /** Medalhas guardadas no fim do último treino (nada é recalculado a cada tela). */
