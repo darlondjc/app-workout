@@ -6,136 +6,141 @@
       </a>
     </app-barra-topo>
   }
-  <header class="cabeca">
-    <div>
-      <p class="apoio">{{ dataTexto }}</p>
-      <h1 class="titulo">{{ titulo() }}</h1>
-    </div>
-    @if (nuvem.usuario(); as u) {
-      <a class="conta" routerLink="/perfil" aria-label="Minha conta">
-        <app-avatar [usuario]="social.meuUsuario() ?? u" [tamanho]="44" />
-      </a>
-    }
-  </header>
-
-  <a class="semana-link" routerLink="/desempenho" [class.semana-link--meta]="metaBatida()">
-    <span class="semana-link__topo">
-      <span class="semana-link__titulo">Sua semana</span>
-      <span class="semana-link__ver">Ver calendário <app-icon name="chevron" [size]="16" [stroke]="2.6" /></span>
-    </span>
-    <ol class="semana" [attr.aria-label]="metaBatida() ? 'Semana de treinos. Meta da semana batida' : 'Semana de treinos'">
-      @for (d of semana(); track d.data) {
-        <li [class.hoje]="d.hoje">
-          <span class="apoio" aria-hidden="true">{{ d.letra }}</span>
-          <span class="dia" [class.feito]="d.feito" [class.varios]="d.total > 1" [class.hoje]="d.hoje" aria-hidden="true">
-            @if (d.total > 1) {
-              {{ d.total }}
-            } @else if (d.feito) {
-              <app-icon name="check" [size]="16" [stroke]="3" />
-            }
-          </span>
-          <span class="sr-only">{{ d.descricao }}</span>
-        </li>
+  <div class="primeira-tela" [class.primeira-tela--ajusta]="!concluidoHoje() && !!plans.proxima()">
+    <header class="cabeca">
+      <div>
+        <p class="apoio">{{ dataTexto }}</p>
+        <h1 class="titulo">{{ titulo() }}</h1>
+      </div>
+      @if (nuvem.usuario(); as u) {
+        <a class="conta" routerLink="/perfil" aria-label="Minha conta">
+          <app-avatar [usuario]="social.meuUsuario() ?? u" [tamanho]="44" />
+        </a>
       }
-    </ol>
-    @if (plans.fichas().length > 0 || plans.historico().length > 0) {
-      <span class="semana-link__meta">
-        <span class="grande">{{ treinosSemana() }} <small>de {{ meta() }} treinos</small></span>
-        <span class="trilha" role="progressbar" aria-label="Treinos da semana" aria-valuemin="0" [attr.aria-valuemax]="meta()" [attr.aria-valuenow]="treinosSemana()">
-          <span class="trilha__cheia" [style.width.%]="percentualMeta()"></span>
-        </span>
-        <span class="apoio">{{ textoMeta() }}</span>
+    </header>
+
+    <a class="semana-link" routerLink="/desempenho" [class.semana-link--meta]="metaBatida()">
+      <span class="semana-link__topo">
+        <span class="semana-link__titulo">Sua semana</span>
+        <span class="semana-link__ver">Ver calendário <app-icon name="chevron" [size]="16" [stroke]="2.6" /></span>
       </span>
-    }
-    <span class="sr-only">Abrir o calendário de treinos em Desempenho</span>
-  </a>
-
-  @if (concluidoHoje() && resumoHoje(); as r) {
-    <article class="destaque" aria-labelledby="t-feito">
-      <div class="destaque__topo">
-        <div>
-          <p class="destaque__rotulo" id="t-feito">{{ r.atividade ? 'Atividade de hoje registrada' : 'Treino de hoje concluído' }}</p>
-          <h2 class="destaque__nome">{{ r.nome }}</h2>
-        </div>
-        <span class="selo selo--feito"><app-icon name="check" [size]="14" [stroke]="3" /> Feito</span>
-      </div>
-      @if (r.atividade) {
-        <p class="destaque__rotulo">{{ r.atividade }}@if (r.kcal) { · ≈ {{ r.kcal }} kcal }</p>
-      } @else {
-        <ul class="numeros" aria-label="Resumo do treino">
-          <li><strong>{{ r.exercicios }}</strong><span>{{ r.exercicios === 1 ? 'exercício' : 'exercícios' }}</span></li>
-          <li><strong>{{ r.series }}</strong><span>{{ r.series === 1 ? 'série' : 'séries' }}</span></li>
-          @if (r.volume > 0) {
-            <li><strong>{{ carga(r.volume) }}</strong><span>de carga</span></li>
-          }
-          @if (r.kcal) {
-            <li><strong>≈ {{ r.kcal }}</strong><span>kcal</span></li>
-          }
-        </ul>
-      }
-      @if (semPeso()) {
-        <p class="apoio">Registre seu peso no <a routerLink="/perfil">Perfil</a> para ver as calorias estimadas.</p>
-      }
-      @if (r.textoRecordes) {
-        <p class="recorde"><app-icon name="medal" [size]="18" [stroke]="2.2" /> {{ r.textoRecordes }}</p>
-      }
-      @if (r.sessao.registros?.length) {
-        <button type="button" class="btn btn--claro" aria-haspopup="dialog" (click)="sessaoAberta.set(true)">Ver detalhes do treino</button>
-      }
-    </article>
-
-    @if (plans.proxima(); as prox) {
-      <a class="card linha" [routerLink]="['/ficha', prox.id]">
-        <span class="letra">{{ plans.letra(prox.id) }}</span>
-        <span class="linha__texto">
-          <span class="apoio">Próximo treino</span>
-          <span class="linha__nome">{{ prox.nome }}</span>
-          <span class="apoio">{{ plans.rotulo(prox.id) }} · {{ prox.itens.length }} {{ prox.itens.length === 1 ? 'exercício' : 'exercícios' }}</span>
+      <ol class="semana" [attr.aria-label]="metaBatida() ? 'Semana de treinos. Meta da semana batida' : 'Semana de treinos'">
+        @for (d of semana(); track d.data) {
+          <li [class.hoje]="d.hoje">
+            <span class="apoio" aria-hidden="true">{{ d.letra }}</span>
+            <span class="dia" [class.feito]="d.feito" [class.varios]="d.total > 1" [class.hoje]="d.hoje" aria-hidden="true">
+              @if (d.total > 1) {
+                {{ d.total }}
+              } @else if (d.feito) {
+                <app-icon name="check" [size]="16" [stroke]="3" />
+              }
+            </span>
+            <span class="sr-only">{{ d.descricao }}</span>
+          </li>
+        }
+      </ol>
+      @if (plans.fichas().length > 0 || plans.historico().length > 0) {
+        <span class="semana-link__meta">
+          <span class="grande">{{ treinosSemana() }} <small>de {{ meta() }} treinos{{ faltaMeta() }}</small></span>
+          <span class="trilha" role="progressbar" aria-label="Treinos da semana" aria-valuemin="0" [attr.aria-valuemax]="meta()" [attr.aria-valuenow]="treinosSemana()">
+            <span class="trilha__cheia" [style.width.%]="percentualMeta()"></span>
+          </span>
         </span>
-        <app-icon name="chevron" [size]="18" />
-      </a>
-    }
-  } @else if (plans.proxima(); as ficha) {
-    <article class="destaque">
-      <div class="destaque__topo">
-        <div>
-          <p class="destaque__rotulo">Treino de hoje · {{ plans.rotuloCurto(ficha.id) }}</p>
-          <h2 class="destaque__nome">{{ ficha.nome }}</h2>
-          <p class="destaque__rotulo destaque__ultimo">{{ plans.textoUltimaVez(ficha.id) }}</p>
+      }
+      <span class="sr-only">Abrir o calendário de treinos em Desempenho</span>
+    </a>
+
+    @if (concluidoHoje() && resumoHoje(); as r) {
+      <article class="destaque" aria-labelledby="t-feito">
+        <div class="destaque__topo">
+          <div>
+            <p class="destaque__rotulo" id="t-feito">{{ r.atividade ? 'Atividade de hoje registrada' : 'Treino de hoje concluído' }}</p>
+            <h2 class="destaque__nome">{{ r.nome }}</h2>
+          </div>
+          <span class="selo selo--feito"><app-icon name="check" [size]="14" [stroke]="3" /> Feito</span>
         </div>
-        <span class="selo">{{ ficha.itens.length }} {{ ficha.itens.length === 1 ? 'exercício' : 'exercícios' }}</span>
-      </div>
-      @if (grupos(ficha.itens); as gs) {
-        @if (gs.length > 0) {
-          <ul class="grupos grupos--escuro" aria-label="Grupos musculares do treino">
-            @for (g of gs; track g) {
-              <li class="grupo">{{ g }}</li>
+        @if (r.atividade) {
+          <p class="destaque__rotulo">{{ r.atividade }}@if (r.kcal) { · ≈ {{ r.kcal }} kcal }</p>
+        } @else {
+          <ul class="numeros" aria-label="Resumo do treino">
+            <li><strong>{{ r.exercicios }}</strong><span>{{ r.exercicios === 1 ? 'exercício' : 'exercícios' }}</span></li>
+            <li><strong>{{ r.series }}</strong><span>{{ r.series === 1 ? 'série' : 'séries' }}</span></li>
+            @if (r.volume > 0) {
+              <li><strong>{{ carga(r.volume) }}</strong><span>de carga</span></li>
+            }
+            @if (r.kcal) {
+              <li><strong>≈ {{ r.kcal }}</strong><span>kcal</span></li>
             }
           </ul>
         }
+        @if (semPeso()) {
+          <p class="apoio">Registre seu peso no <a routerLink="/perfil">Perfil</a> para ver as calorias estimadas.</p>
+        }
+        @if (r.textoRecordes) {
+          <p class="recorde"><app-icon name="medal" [size]="18" [stroke]="2.2" /> {{ r.textoRecordes }}</p>
+        }
+        @if (r.sessao.registros?.length) {
+          <button type="button" class="btn btn--claro" aria-haspopup="dialog" (click)="sessaoAberta.set(true)">Ver detalhes do treino</button>
+        }
+      </article>
+
+      @if (plans.proxima(); as prox) {
+        <a class="card linha" [routerLink]="['/ficha', prox.id]">
+          <span class="letra">{{ plans.letra(prox.id) }}</span>
+          <span class="linha__texto">
+            <span class="apoio">Próximo treino</span>
+            <span class="linha__nome">{{ prox.nome }}</span>
+            <span class="apoio">{{ plans.rotulo(prox.id) }} · {{ prox.itens.length }} {{ prox.itens.length === 1 ? 'exercício' : 'exercícios' }}</span>
+          </span>
+          <app-icon name="chevron" [size]="18" />
+        </a>
       }
-      <button type="button" class="miniaturas" aria-haspopup="dialog" aria-label="Ver exercícios do treino de hoje" (click)="exerciciosAbertos.set(true)">
-        @for (item of ficha.itens.slice(0, 3); track item.exerciseId) {
-          <img [src]="exercicios.miniatura(item.exerciseId)" alt="" loading="lazy" />
+    } @else if (plans.proxima(); as ficha) {
+      <article class="destaque">
+        <div class="destaque__topo">
+          <div>
+            <p class="destaque__rotulo">Treino de hoje · {{ plans.rotuloCurto(ficha.id) }}</p>
+            <h2 class="destaque__nome">{{ ficha.nome }}</h2>
+            <p class="destaque__rotulo destaque__ultimo">{{ plans.textoUltimaVez(ficha.id) }}</p>
+          </div>
+          <span class="selo">{{ ficha.itens.length }} {{ ficha.itens.length === 1 ? 'exercício' : 'exercícios' }}</span>
+        </div>
+        @if (grupos(ficha.itens); as gs) {
+          @if (gs.length > 0) {
+            <ul class="grupos grupos--escuro" aria-label="Grupos musculares do treino">
+              @for (g of gs; track g) {
+                <li class="grupo">{{ g }}</li>
+              }
+            </ul>
+          }
         }
-        @if (ficha.itens.length > 3) {
-          <span class="mais">+{{ ficha.itens.length - 3 }}</span>
-        }
-      </button>
-      <a class="btn btn--destaque" [routerLink]="['/treino', ficha.id]">
-        <app-icon name="play" [size]="18" /> {{ plans.emAndamento()?.fichaId === ficha.id ? 'Continuar treino' : 'Iniciar treino' }}
-      </a>
-    </article>
-  } @else {
-    <article class="destaque">
-      <h2 class="destaque__nome">Monte sua primeira ficha</h2>
-      <p class="destaque__rotulo">Escolha exercícios na biblioteca e defina séries, repetições e carga.</p>
-      <a class="btn btn--destaque" routerLink="/biblioteca">
-        <app-icon name="plus" [size]="18" [stroke]="2.5" /> Escolher exercícios
-      </a>
-      <a class="btn btn--claro" routerLink="/fichas/nova">Nova ficha</a>
-    </article>
-  }
+        <button type="button" class="faixa" aria-haspopup="dialog" aria-label="Ver exercícios do treino de hoje" (click)="exerciciosAbertos.set(true)">
+          <span class="faixa__trilho" [class.faixa__trilho--anda]="ficha.itens.length >= 5" [style.--n]="ficha.itens.length">
+            @for (item of ficha.itens; track item.exerciseId) {
+              <img [src]="exercicios.miniatura(item.exerciseId)" alt="" loading="lazy" />
+            }
+            @if (ficha.itens.length >= 5) {
+              @for (item of ficha.itens; track item.exerciseId) {
+                <img [src]="exercicios.miniatura(item.exerciseId)" alt="" loading="lazy" aria-hidden="true" class="faixa__copia" />
+              }
+            }
+          </span>
+        </button>
+        <a class="btn btn--destaque" [routerLink]="['/treino', ficha.id]">
+          <app-icon name="play" [size]="18" /> {{ plans.emAndamento()?.fichaId === ficha.id ? 'Continuar treino' : 'Iniciar treino' }}
+        </a>
+      </article>
+    } @else {
+      <article class="destaque">
+        <h2 class="destaque__nome">Monte sua primeira ficha</h2>
+        <p class="destaque__rotulo">Escolha exercícios na biblioteca e defina séries, repetições e carga.</p>
+        <a class="btn btn--destaque" routerLink="/biblioteca">
+          <app-icon name="plus" [size]="18" [stroke]="2.5" /> Escolher exercícios
+        </a>
+        <a class="btn btn--claro" routerLink="/fichas/nova">Nova ficha</a>
+      </article>
+    }
+  </div>
 
   <div class="acoes">
     @if (!plans.treinouHoje()) {

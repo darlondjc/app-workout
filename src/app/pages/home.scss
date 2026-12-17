@@ -206,9 +206,29 @@
   line-height: 1.35;
   color: var(--accent);
 }
-.miniaturas {
+/*
+ * Início: o topo, a semana e o treino de hoje cabem na tela de uma vez, sem o cartão encostar na barra de baixo.
+ * A altura mínima desconta a barra de abas e as margens; a faixa de exercícios cresce ou encolhe com o que sobra.
+ */
+.primeira-tela {
   display: flex;
-  gap: 8px;
+  flex-direction: column;
+  gap: 16px;
+}
+.primeira-tela--ajusta {
+  min-height: min(calc(100dvh - 128px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 680px);
+}
+.primeira-tela--ajusta .destaque {
+  flex: 1 1 auto;
+}
+/* Exercícios do treino: faixa horizontal que desliza sozinha. */
+.faixa {
+  position: relative;
+  flex: 1 1 76px;
+  min-height: 56px;
+  max-height: 170px;
+  display: block;
+  width: 100%;
   padding: 0;
   border: 0;
   background: none;
@@ -216,6 +236,52 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+  overflow: hidden;
+  border-radius: 12px;
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+.faixa__trilho {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  gap: 8px;
+  width: max-content;
+}
+.faixa__trilho img {
+  height: 100%;
+  width: auto;
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  object-fit: cover;
+  background: var(--img-fundo);
+}
+.faixa__trilho--anda {
+  animation: faixa-desliza calc(var(--n) * 3.2s) linear infinite;
+}
+.faixa:active .faixa__trilho--anda {
+  animation-play-state: paused;
+}
+@keyframes faixa-desliza {
+  to {
+    transform: translateX(calc(-50% - 4px));
+  }
+}
+/* Sem movimento: a faixa vira uma lista que se arrasta com o dedo, sem as cópias. */
+@media (prefers-reduced-motion: reduce) {
+  .faixa {
+    overflow-x: auto;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  .faixa__trilho--anda {
+    animation: none;
+  }
+  .faixa__copia {
+    display: none;
+  }
 }
 .exercicios {
   list-style: none;
@@ -257,23 +323,6 @@
   font-weight: 700;
   font-size: 15px;
   line-height: 1.25;
-}
-.miniaturas img,
-.mais {
-  width: 72px;
-  height: 72px;
-  border-radius: 12px;
-}
-.miniaturas img {
-  object-fit: cover;
-  background: var(--img-fundo);
-}
-.mais {
-  background: var(--dark2);
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 .bloco {
   padding: 14px 16px;
@@ -382,3 +431,35 @@
 .aviso-ficha .apoio { margin: 0; }
 .aviso-ficha__acoes { display: flex; flex-wrap: wrap; gap: 8px; }
 .aviso-ficha__acoes .btn { flex: 1 1 140px; }
+
+/* Telas baixas: o topo, a semana e o treino ficam mais compactos para tudo caber antes da barra de baixo. */
+@media (max-height: 760px) {
+  .primeira-tela {
+    gap: 12px;
+  }
+  .primeira-tela .titulo {
+    font-size: 26px;
+  }
+  .primeira-tela .semana-link {
+    gap: 8px;
+    padding: 12px 14px;
+  }
+  .primeira-tela .dia {
+    width: 32px;
+    height: 32px;
+  }
+  .primeira-tela .destaque {
+    padding: 16px;
+    gap: 12px;
+  }
+  .primeira-tela .destaque__nome {
+    font-size: 22px;
+  }
+  .primeira-tela .destaque__ultimo,
+  .primeira-tela .grupos {
+    display: none;
+  }
+  .primeira-tela .btn--destaque {
+    min-height: 48px;
+  }
+}
