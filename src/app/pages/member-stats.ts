@@ -99,7 +99,7 @@ type Aba = 'timeline' | 'estatisticas';
             </div>
           }
         } @else if (carregado()) {
-          <app-progress [historico]="sessoes()" [editavel]="false" [calendarioPrimeiro]="true" [nome]="primeiroNome()" [metaBase]="perfil()?.metaSemanal" [pesos]="pesos()">
+          <app-progress [historico]="sessoes()" [editavel]="false" [nome]="primeiroNome()" [metaBase]="perfil()?.metaSemanal" [pesos]="pesos()">
             <section class="medalhas" aria-labelledby="t-med">
               <div class="medalhas__topo">
                 <h2 id="t-med" class="sub">Medalhas</h2>

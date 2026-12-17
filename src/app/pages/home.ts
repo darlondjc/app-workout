@@ -27,7 +27,7 @@ import { recordesDaSessao, treinosNaSemana, treinosPorDia, volumeSessao } from '
 /** Quantas medalhas aparecem no quadro da tela inicial. */
 const MEDALHAS_NA_INICIAL = 6;
 
-const LETRAS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+const LETRAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
 const DIAS = ['segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado', 'domingo'];
 
 @Component({

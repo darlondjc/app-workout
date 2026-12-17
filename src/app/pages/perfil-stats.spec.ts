@@ -39,11 +39,10 @@ describe('PerfilStats', () => {
     fixture.detectChanges();
   });
 
-  it('calendário primeiro e, em seguida, só as medalhas conquistadas, em lista horizontal e sem barra de progresso', () => {
-    expect(el().querySelector('.pagina')?.classList.contains('pagina--calendario-primeiro')).toBeTrue();
+  it('o calendário vem antes das medalhas, que ficam por último, só as conquistadas, em lista horizontal e sem barra de progresso', () => {
     const medalhas = el().querySelector('.projetado') as HTMLElement;
-    expect(getComputedStyle(el().querySelector('.calendario')!).order).toBe('-2');
-    expect(getComputedStyle(medalhas).order).toBe('-1');
+    expect(el().querySelector('.calendario')!.compareDocumentPosition(medalhas) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(medalhas.nextElementSibling).toBeNull();
     const itens = [...medalhas.querySelectorAll('.item')].map((i) => i.textContent?.replace(/\s+/g, ' ').trim());
     expect(itens.length).toBe(2); // a sem medalha fica de fora
     expect(itens[0]).toContain('Prata'); // do maior nível para o menor

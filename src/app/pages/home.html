@@ -18,23 +18,36 @@
     }
   </header>
 
-  <a class="semana-link" routerLink="/stats">
-  <ol class="semana" [class.semana--meta]="metaBatida()" [attr.aria-label]="metaBatida() ? 'Semana de treinos. Meta da semana batida' : 'Semana de treinos'">
-    @for (d of semana(); track d.data) {
-      <li>
-        <span class="apoio" aria-hidden="true">{{ d.letra }}</span>
-        <span class="dia" [class.feito]="d.feito" [class.varios]="d.total > 1" [class.hoje]="d.hoje" aria-hidden="true">
-          @if (d.total > 1) {
-            {{ d.total }}
-          } @else if (d.feito) {
-            <app-icon name="check" [size]="16" [stroke]="3" />
-          }
+  <a class="semana-link" routerLink="/desempenho" [class.semana-link--meta]="metaBatida()">
+    <span class="semana-link__topo">
+      <span class="semana-link__titulo">Sua semana</span>
+      <span class="semana-link__ver">Ver calendário <app-icon name="chevron" [size]="16" [stroke]="2.6" /></span>
+    </span>
+    <ol class="semana" [attr.aria-label]="metaBatida() ? 'Semana de treinos. Meta da semana batida' : 'Semana de treinos'">
+      @for (d of semana(); track d.data) {
+        <li [class.hoje]="d.hoje">
+          <span class="apoio" aria-hidden="true">{{ d.letra }}</span>
+          <span class="dia" [class.feito]="d.feito" [class.varios]="d.total > 1" [class.hoje]="d.hoje" aria-hidden="true">
+            @if (d.total > 1) {
+              {{ d.total }}
+            } @else if (d.feito) {
+              <app-icon name="check" [size]="16" [stroke]="3" />
+            }
+          </span>
+          <span class="sr-only">{{ d.descricao }}</span>
+        </li>
+      }
+    </ol>
+    @if (plans.fichas().length > 0 || plans.historico().length > 0) {
+      <span class="semana-link__meta">
+        <span class="grande">{{ treinosSemana() }} <small>de {{ meta() }} treinos</small></span>
+        <span class="trilha" role="progressbar" aria-label="Treinos da semana" aria-valuemin="0" [attr.aria-valuemax]="meta()" [attr.aria-valuenow]="treinosSemana()">
+          <span class="trilha__cheia" [style.width.%]="percentualMeta()"></span>
         </span>
-        <span class="sr-only">{{ d.descricao }}</span>
-      </li>
+        <span class="apoio">{{ textoMeta() }}</span>
+      </span>
     }
-  </ol>
-    <span class="sr-only">Abrir o calendário de treinos nas estatísticas</span>
+    <span class="sr-only">Abrir o calendário de treinos em Desempenho</span>
   </a>
 
   @if (concluidoHoje() && resumoHoje(); as r) {
@@ -151,18 +164,6 @@
   }
 
   @if (plans.fichas().length > 0 || plans.historico().length > 0) {
-    <article class="card bloco" aria-labelledby="t-meta-home">
-      <div class="bloco__topo">
-        <h2 id="t-meta-home" class="rot">Meta da semana</h2>
-        <span class="apoio">{{ meta() }}× por semana</span>
-      </div>
-      <p class="grande">{{ treinosSemana() }} <small>de {{ meta() }} treinos</small></p>
-      <div class="trilha" role="progressbar" aria-label="Treinos da semana" aria-valuemin="0" [attr.aria-valuemax]="meta()" [attr.aria-valuenow]="treinosSemana()">
-        <div class="trilha__cheia" [style.width.%]="percentualMeta()"></div>
-      </div>
-      <p class="apoio">{{ textoMeta() }}</p>
-    </article>
-
     <section class="lista" aria-labelledby="titulo-conquistas">
       <div class="lista__topo">
         <h2 id="titulo-conquistas">Medalhas</h2>

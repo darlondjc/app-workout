@@ -21,7 +21,7 @@ import { Progress } from './progress';
         <app-medidas-grafico />
       </div>
     } @else {
-    <app-progress [historico]="plans.historico()" [calendarioPrimeiro]="true" [semSaude]="true">
+    <app-progress [historico]="plans.historico()" [semSaude]="true">
       <section class="medalhas" aria-labelledby="t-med">
         <div class="medalhas__topo">
           <h2 id="t-med" class="sub">Medalhas</h2>

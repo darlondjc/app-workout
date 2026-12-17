@@ -1,5 +1,15 @@
 [
   {
+    "versao": "1.40.0",
+    "data": "2026-12-17",
+    "titulo": "Início e Desempenho mais organizados",
+    "itens": [
+      "Na tela Início, a semana virou o cartão \"Sua semana\", com o botão Ver calendário, o dia de hoje destacado e o progresso da meta dentro dele.",
+      "Em Desempenho, tudo ficou em seções: Esta semana, calendário, Este mês, treinos por semana, músculos e, por último, as medalhas.",
+      "Agora aparece uma só mensagem de incentivo por vez, e os números do mês mostram a comparação com o mês passado."
+    ]
+  },
+  {
     "versao": "1.39.0",
     "data": "2026-12-16",
     "titulo": "Desempenho e Medidas em páginas separadas",
