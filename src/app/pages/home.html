@@ -178,27 +178,18 @@
     </section>
   }
 
-  @if (outrasFichas().length > 0) {
-    <section class="lista" aria-labelledby="titulo-fichas">
+  @if (plans.emSeguida().length > 0) {
+    <section class="lista" aria-labelledby="titulo-seguida">
       <div class="lista__topo">
-        <h2 id="titulo-fichas">Minhas fichas</h2>
-        <a routerLink="/fichas" class="ver-todas">Ver todas</a>
+        <h2 id="titulo-seguida">Em seguida</h2>
+        <a routerLink="/fichas" class="ver-todas">Ver fichas</a>
       </div>
-      @for (f of outrasFichas(); track f.id) {
+      @for (f of plans.emSeguida(); track f.id; let i = $index) {
         <a class="card linha" [routerLink]="['/ficha', f.id]">
           <span class="letra">{{ plans.letra(f.id) }}</span>
           <span class="linha__texto">
             <span class="linha__nome">{{ f.nome }}</span>
-            <span class="apoio">{{ f.itens.length }} {{ f.itens.length === 1 ? 'exercício' : 'exercícios' }}@if (f.conjunto) { · {{ f.conjunto.nome }} }</span>
-            @if (grupos(f.itens); as gs) {
-              @if (gs.length > 0) {
-                <ul class="grupos" aria-label="Grupos musculares">
-                  @for (g of gs; track g) {
-                    <li class="grupo">{{ g }}</li>
-                  }
-                </ul>
-              }
-            }
+            <span class="apoio">{{ i === 0 ? 'Depois de hoje' : 'Mais adiante' }} · {{ f.itens.length }} {{ f.itens.length === 1 ? 'exercício' : 'exercícios' }}</span>
           </span>
           <app-icon name="chevron" [size]="18" />
         </a>

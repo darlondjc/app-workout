@@ -112,16 +112,16 @@ describe('Home — tela enxuta', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('Minhas fichas não repete a ficha que já é o treino de hoje', () => {
+  it('Em seguida mostra os próximos treinos, sem repetir o de hoje', () => {
     const { el } = montar(3);
     const nomes = [...el.querySelectorAll('.linha .linha__nome')].map((x) => x.textContent!.trim());
     expect(el.querySelector('.destaque__nome')!.textContent).toContain('Treino 1');
     expect(nomes).toEqual(['Treino 2', 'Treino 3']);
   });
 
-  it('com uma ficha só, a lista Minhas fichas não aparece', () => {
+  it('com uma ficha só, a seção Em seguida não aparece', () => {
     const { el } = montar(1);
-    expect(el.querySelector('[aria-labelledby="titulo-fichas"]')).toBeNull();
+    expect(el.querySelector('[aria-labelledby="titulo-seguida"]')).toBeNull();
   });
 
   it('Registrar atividade fica na tela, sem botão flutuante, ao lado do treino customizado', () => {

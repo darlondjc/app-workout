@@ -170,11 +170,6 @@ export class Home {
       .sort((a, b) => b.dataDoNivel!.localeCompare(a.dataDoNivel!));
   });
   protected readonly proxima = computed(() => proximaConquista(this.conquistas()));
-  /** As outras fichas em uso: a do treino de hoje já aparece no card de cima (ou como "próximo treino"), então não se repete. */
-  protected readonly outrasFichas = computed(() => {
-    const hoje = this.plans.proxima()?.id;
-    return this.plans.fichasEmUso().filter((f) => f.id !== hoje).slice(0, 3);
-  });
   protected readonly nomes = NOMES_NIVEL;
   protected readonly resumoConquistas = computed(() => {
     const degraus = this.conquistas().flatMap((c) => c.degraus);

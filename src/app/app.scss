@@ -40,11 +40,75 @@
     font-size: 12px;
     font-weight: 500;
     color: var(--muted);
+    transition: color 0.2s;
+    -webkit-tap-highlight-color: transparent;
 
     &.ativa {
       color: var(--ink);
       font-weight: 700;
     }
+
+    &:active .aba-pilula {
+      transform: scale(0.92);
+    }
+  }
+
+  /* Pílula atrás do ícone: aparece crescendo na aba selecionada. */
+  .aba-pilula {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 30px;
+    border-radius: 15px;
+    transition: transform 0.15s;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--accent-soft);
+      transform: scaleX(0.3);
+      opacity: 0;
+      transition:
+        transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+        opacity 0.18s;
+    }
+
+    app-icon {
+      position: relative;
+      transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+    }
+  }
+
+  .ativa .aba-pilula {
+    &::before {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+
+    app-icon {
+      transform: translateY(-1px) scale(1.1);
+    }
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -4px;
+    border-radius: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .abas a,
+  .abas button,
+  .abas .aba-pilula,
+  .abas .aba-pilula::before,
+  .abas .aba-pilula app-icon {
+    transition: none;
   }
 }
 
@@ -69,9 +133,33 @@
     border-radius: 12px;
     font-weight: 600;
 
-    &.ativa {
+    transition: background 0.15s;
+
+    &:active {
       background: var(--soft);
     }
+
+    &.ativa {
+      background: var(--accent-soft);
+      box-shadow: inset 3px 0 0 var(--ink);
+    }
+  }
+
+  &:popover-open {
+    animation: mais-entra 0.18s ease-out;
+  }
+}
+
+@keyframes mais-entra {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mais:popover-open {
+    animation: none;
   }
 }
 
