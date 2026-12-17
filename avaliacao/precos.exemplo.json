@@ -1,0 +1,38 @@
+{
+ "gemini-2.5-flash-lite": {
+  "entrada": 0.1,
+  "saida": 0.4
+ },
+ "gemini-3.1-flash-lite": {
+  "entrada": 0.25,
+  "saida": 1.5
+ },
+ "gemini-3.5-flash-lite": {
+  "entrada": 0.3,
+  "saida": 2.5
+ },
+ "openai/gpt-oss-20b": {
+  "entrada": 0.17,
+  "saida": 0.36
+ },
+ "mistral-small-2603": {
+  "entrada": 0.165,
+  "saida": 0.66
+ },
+ "@cf/google/gemma-4-26b-a4b-it": {
+  "entrada": 0.1,
+  "saida": 0.3
+ },
+ "@cf/qwen/qwen3-30b-a3b-fp8": {
+  "entrada": 0.051,
+  "saida": 0.335
+ },
+ "@cf/zai-org/glm-4.7-flash": {
+  "entrada": 0.06,
+  "saida": 0.4
+ },
+ "@cf/mistralai/mistral-small-3.1-24b-instruct": {
+  "entrada": 0.351,
+  "saida": 0.555
+ }
+}
