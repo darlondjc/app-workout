@@ -14,17 +14,17 @@
 
   @if (mostrarAbas()) {
     <nav class="abas" aria-label="Navegação principal">
-      <a routerLink="/" routerLinkActive="ativa" [routerLinkActiveOptions]="{ exact: true }">
-        <app-icon name="home" /> Início
+      <a routerLink="/" routerLinkActive="ativa" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">
+        <span class="aba-pilula"><app-icon name="home" /></span> Início
       </a>
-      <a routerLink="/biblioteca" routerLinkActive="ativa">
-        <app-icon name="search" /> Biblioteca
+      <a routerLink="/biblioteca" routerLinkActive="ativa" ariaCurrentWhenActive="page">
+        <span class="aba-pilula"><app-icon name="search" /></span> Biblioteca
       </a>
-      <a routerLink="/fichas" routerLinkActive="ativa">
-        <app-icon name="clipboard" /> Fichas
+      <a routerLink="/fichas" routerLinkActive="ativa" ariaCurrentWhenActive="page">
+        <span class="aba-pilula"><app-icon name="clipboard" /></span> Fichas
       </a>
-      <a routerLink="/social" routerLinkActive="ativa" [attr.aria-label]="social.avisosDaAba() > 0 ? 'Social, ' + social.avisosDaAba() + (social.avisosDaAba() === 1 ? ' aviso' : ' avisos') : null">
-        <span class="aba-icone">
+      <a routerLink="/social" routerLinkActive="ativa" ariaCurrentWhenActive="page" [attr.aria-label]="social.avisosDaAba() > 0 ? 'Social, ' + social.avisosDaAba() + (social.avisosDaAba() === 1 ? ' aviso' : ' avisos') : null">
+        <span class="aba-pilula aba-icone">
           <app-icon name="people" />
           @if (social.avisosDaAba() > 0) {
             <span class="aba-aviso" aria-hidden="true">{{ social.avisosDaAba() > 9 ? '9+' : social.avisosDaAba() }}</span>
@@ -32,8 +32,8 @@
         </span>
         Social
       </a>
-      <button type="button" popovertarget="menu-mais" [class.ativa]="maisAtivo()">
-        <app-icon name="more-h" /> Mais
+      <button type="button" popovertarget="menu-mais" [class.ativa]="maisAtivo()" [attr.aria-current]="maisAtivo() ? 'page' : null">
+        <span class="aba-pilula"><app-icon name="more-h" /></span> Mais
       </button>
     </nav>
     <nav id="menu-mais" class="mais" popover #mais aria-label="Mais opções">

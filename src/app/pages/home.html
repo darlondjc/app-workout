@@ -114,19 +114,8 @@
             </ul>
           }
         }
-        <button type="button" class="faixa" aria-haspopup="dialog" aria-label="Ver exercícios do treino de hoje" (click)="exerciciosAbertos.set(true)">
-          <span class="faixa__trilho" [class.faixa__trilho--anda]="ficha.itens.length >= 5" [style.--n]="ficha.itens.length">
-            @for (item of ficha.itens; track item.exerciseId) {
-              <img [src]="exercicios.miniatura(item.exerciseId)" alt="" loading="lazy" />
-            }
-            @if (ficha.itens.length >= 5) {
-              @for (item of ficha.itens; track item.exerciseId) {
-                <img [src]="exercicios.miniatura(item.exerciseId)" alt="" loading="lazy" aria-hidden="true" class="faixa__copia" />
-              }
-            }
-          </span>
-        </button>
-        <a class="btn btn--destaque" [routerLink]="['/treino', ficha.id]">
+        <app-faixa-exercicios [ids]="idsHoje()" (abrir)="exerciciosAbertos.set(true)" />
+      <a class="btn btn--destaque" [routerLink]="['/treino', ficha.id]">
           <app-icon name="play" [size]="18" /> {{ plans.emAndamento()?.fichaId === ficha.id ? 'Continuar treino' : 'Iniciar treino' }}
         </a>
       </article>
@@ -177,8 +166,9 @@
         }
         <button type="button" class="ver-todas" aria-haspopup="dialog" (click)="abrirGaleria(null)">Ver todas</button>
       </div>
-      @if (melhores().length > 0) {
-        <app-quadro-medalhas [conquistas]="melhores()" [novas]="novasIds()" (abrir)="abrirGaleria($event)" />
+      @if (recentes().length > 0) {
+        <p class="apoio recentes">Conquistadas nos últimos 7 dias</p>
+        <app-medalhas-faixa [conquistas]="recentes()" (abrir)="abrirGaleria($event)" />
       }
       @if (proxima(); as p) {
         @if (p.proximo; as alvo) {
@@ -188,27 +178,18 @@
     </section>
   }
 
-  @if (outrasFichas().length > 0) {
-    <section class="lista" aria-labelledby="titulo-fichas">
+  @if (plans.emSeguida().length > 0) {
+    <section class="lista" aria-labelledby="titulo-seguida">
       <div class="lista__topo">
-        <h2 id="titulo-fichas">Minhas fichas</h2>
-        <a routerLink="/fichas" class="ver-todas">Ver todas</a>
+        <h2 id="titulo-seguida">Em seguida</h2>
+        <a routerLink="/fichas" class="ver-todas">Ver fichas</a>
       </div>
-      @for (f of outrasFichas(); track f.id) {
+      @for (f of plans.emSeguida(); track f.id) {
         <a class="card linha" [routerLink]="['/ficha', f.id]">
           <span class="letra">{{ plans.letra(f.id) }}</span>
           <span class="linha__texto">
             <span class="linha__nome">{{ f.nome }}</span>
-            <span class="apoio">{{ f.itens.length }} {{ f.itens.length === 1 ? 'exercício' : 'exercícios' }}@if (f.conjunto) { · {{ f.conjunto.nome }} }</span>
-            @if (grupos(f.itens); as gs) {
-              @if (gs.length > 0) {
-                <ul class="grupos" aria-label="Grupos musculares">
-                  @for (g of gs; track g) {
-                    <li class="grupo">{{ g }}</li>
-                  }
-                </ul>
-              }
-            }
+            <span class="apoio">{{ plans.rotuloCurto(f.id) }} · {{ f.itens.length }} {{ f.itens.length === 1 ? 'exercício' : 'exercícios' }}</span>
           </span>
           <app-icon name="chevron" [size]="18" />
         </a>

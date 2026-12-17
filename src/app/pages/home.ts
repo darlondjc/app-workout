@@ -14,7 +14,8 @@ import { Icon } from '../core/icon';
 import { MedalhasGaleria } from '../core/medalhas-galeria';
 import { NOMES_NIVEL, TipoConquista, formatarProgresso, historicoDeRecordes, ordenarPorNivel, proximaConquista } from '../core/medalhas';
 import { MedalhasService } from '../core/medalhas.service';
-import { QuadroMedalhas } from '../core/quadro-medalhas';
+import { FaixaExercicios } from '../core/faixa-exercicios';
+import { MedalhasFaixa } from '../core/medalhas-faixa';
 import { lerMeta, metaPadrao } from '../core/meta';
 import { SocialService } from '../core/social.service';
 import { PlanService, dataLocal } from '../core/plan.service';
@@ -22,17 +23,17 @@ import { AtividadeRegistro, ItemFicha, Sessao } from '../core/models';
 import { ToastService } from '../core/toast.service';
 import { caloriasDaSessao, kcalNumero } from '../core/calorias';
 import { PesoService } from '../core/peso.service';
-import { recordesDaSessao, treinosNaSemana, treinosPorDia, volumeSessao } from '../core/stats';
+import { deIso, dias, recordesDaSessao, treinosNaSemana, treinosPorDia, volumeSessao } from '../core/stats';
 
-/** Quantas medalhas aparecem no quadro da tela inicial. */
-const MEDALHAS_NA_INICIAL = 6;
+/** Na tela inicial, só as medalhas ganhas nesta janela (hoje e os 6 dias anteriores). */
+const DIAS_DE_MEDALHAS_RECENTES = 7;
 
 const LETRAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
 const DIAS = ['segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado', 'domingo'];
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, Icon, Avatar, BarraTopo, Dialogo, ExercicioDialogo, SessaoPropria, MedalhasGaleria, QuadroMedalhas, AtividadeDialogo],
+  imports: [RouterLink, Icon, Avatar, BarraTopo, Dialogo, ExercicioDialogo, SessaoPropria, MedalhasGaleria, MedalhasFaixa, FaixaExercicios, AtividadeDialogo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',
   styleUrl: './home.scss',
@@ -62,6 +63,8 @@ export class Home {
     this.plans.reativarBloco(chave);
   }
   protected readonly exercicios = inject(ExerciseService);
+  /** Os exercícios do treino de hoje, para a faixa de fotos. */
+  protected readonly idsHoje = computed(() => this.plans.proxima()?.itens.map((i) => i.exerciseId) ?? []);
 
   protected grupos(itens: { exerciseId: string }[]): string[] {
     return this.exercicios.gruposDe(itens.map((i) => i.exerciseId));
@@ -159,22 +162,14 @@ export class Home {
   /** Medalhas guardadas no fim do último treino (nada é recalculado a cada tela). */
   protected readonly conquistas = computed(() => ordenarPorNivel(this.medalhas.conquistas()));
   protected readonly novasIds = this.medalhas.idsNovos;
-  /**
-   * Na tela inicial só as medalhas já conquistadas (as de maior nível, já que a lista vem ordenada); as que ainda não
-   * têm medalha e o resto ficam em "Ver todas", e a próxima a conquistar vem numa linha à parte.
-   */
-  protected readonly melhores = computed(() => {
-    // As que subiram de nível vão primeiro, para o destaque nunca ficar escondido em "Ver todas".
-    const novas = this.novasIds();
-    const todas = this.conquistas().filter((c) => c.nivel);
-    return [...todas.filter((c) => novas.includes(c.id)), ...todas.filter((c) => !novas.includes(c.id))].slice(0, MEDALHAS_NA_INICIAL);
+  /** Medalhas cujo nível atual foi ganho nos últimos 7 dias; as mais novas primeiro. O resto fica em "Ver todas". */
+  protected readonly recentes = computed(() => {
+    const hoje = deIso(dataLocal(this.agora));
+    return this.conquistas()
+      .filter((c) => c.nivel && c.dataDoNivel && dias(deIso(c.dataDoNivel), hoje) < DIAS_DE_MEDALHAS_RECENTES)
+      .sort((a, b) => b.dataDoNivel!.localeCompare(a.dataDoNivel!));
   });
   protected readonly proxima = computed(() => proximaConquista(this.conquistas()));
-  /** As outras fichas em uso: a do treino de hoje já aparece no card de cima (ou como "próximo treino"), então não se repete. */
-  protected readonly outrasFichas = computed(() => {
-    const hoje = this.plans.proxima()?.id;
-    return this.plans.fichasEmUso().filter((f) => f.id !== hoje).slice(0, 3);
-  });
   protected readonly nomes = NOMES_NIVEL;
   protected readonly resumoConquistas = computed(() => {
     const degraus = this.conquistas().flatMap((c) => c.degraus);

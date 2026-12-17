@@ -159,6 +159,15 @@ export class PlanService {
     return escolherProximaFicha(candidatos, this.historico(), deIso(this.hoje()), (id) => ex?.get(id));
   });
 
+  /** Os próximos treinos da divisão depois do de hoje, no rodízio A, B, C… (no máximo 2, sem repetir o de hoje). */
+  readonly emSeguida = computed<Ficha[]>(() => {
+    const hoje = this.proxima();
+    const todos = this.candidatosProxima();
+    const idx = todos.findIndex((f) => f.id === hoje?.id);
+    if (!hoje || idx < 0) return [];
+    return todos.map((_, i) => todos[(idx + 1 + i) % todos.length]).filter((f) => f.id !== hoje.id).slice(0, 2);
+  });
+
   constructor() {
     this.garantirPeriodos();
     this.sincronizarCargasUmaVez();

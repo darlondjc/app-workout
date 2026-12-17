@@ -41,9 +41,9 @@ describe('Home — card do treino de hoje', () => {
   });
 
   it('a faixa de exercícios mostra todos, sem deslizar quando são poucos', () => {
-    const faixa = el().querySelector('.faixa__trilho') as HTMLElement;
+    const faixa = el().querySelector('app-faixa-exercicios .trilho') as HTMLElement;
     expect(faixa.querySelectorAll('img').length).toBe(1);
-    expect(faixa.classList.contains('faixa__trilho--anda')).toBeFalse();
+    expect(faixa.querySelectorAll('.copia').length).toBe(0);
   });
 
   it('com 5 exercícios ou mais a faixa desliza sozinha, com uma cópia escondida para o laço', () => {
@@ -53,8 +53,7 @@ describe('Home — card do treino de hoje', () => {
     TestBed.inject(PlanService).criarConjunto('Divisão', [{ nome: 'Peito', itens: ['a', 'b', 'c', 'd', 'e', 'f'].map(item) }]);
     const f = TestBed.createComponent(Home);
     f.detectChanges();
-    const faixa = (f.nativeElement as HTMLElement).querySelector('.faixa__trilho') as HTMLElement;
-    expect(faixa.classList.contains('faixa__trilho--anda')).toBeTrue();
+    const faixa = (f.nativeElement as HTMLElement).querySelector('app-faixa-exercicios .trilho') as HTMLElement;
     expect(faixa.querySelectorAll('img').length).toBe(12);
     expect(faixa.querySelectorAll('img[aria-hidden="true"]').length).toBe(6);
   });
@@ -85,14 +84,14 @@ describe('Home — card do treino de hoje', () => {
 
 describe('Home — tela enxuta', () => {
   const item = (exerciseId: string) => ({ exerciseId, series: 3, reps: 10, carga: 0, descanso: 60 });
-  const conquista = (id: Conquista['id'], nivel: Conquista['nivel']): Conquista => ({
+  const conquista = (id: Conquista['id'], nivel: Conquista['nivel'], dataDoNivel: string | null = null): Conquista => ({
     id,
     titulo: id === 'treinos' ? 'Treinos' : 'Constância',
     descricao: '',
     atual: 3,
     degraus: [{ nivel: 'bronze', alvo: 5, conquistado: nivel !== null, data: null }],
     nivel,
-    dataDoNivel: null,
+    dataDoNivel,
     proximo: { nivel: 'prata', alvo: 20, conquistado: false, data: null },
   });
 
@@ -113,16 +112,16 @@ describe('Home — tela enxuta', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('Minhas fichas não repete a ficha que já é o treino de hoje', () => {
+  it('Em seguida mostra os próximos treinos, sem repetir o de hoje', () => {
     const { el } = montar(3);
     const nomes = [...el.querySelectorAll('.linha .linha__nome')].map((x) => x.textContent!.trim());
     expect(el.querySelector('.destaque__nome')!.textContent).toContain('Treino 1');
     expect(nomes).toEqual(['Treino 2', 'Treino 3']);
   });
 
-  it('com uma ficha só, a lista Minhas fichas não aparece', () => {
+  it('com uma ficha só, a seção Em seguida não aparece', () => {
     const { el } = montar(1);
-    expect(el.querySelector('[aria-labelledby="titulo-fichas"]')).toBeNull();
+    expect(el.querySelector('[aria-labelledby="titulo-seguida"]')).toBeNull();
   });
 
   it('Registrar atividade fica na tela, sem botão flutuante, ao lado do treino customizado', () => {
@@ -139,20 +138,32 @@ describe('Home — tela enxuta', () => {
     expect(el.querySelector('app-atividade-dialogo')).not.toBeNull();
   });
 
-  it('sem nenhuma medalha ganha, não mostra o quadro de "Sem medalha", só o caminho até a próxima', () => {
-    const { el } = montar(2, [conquista('treinos', null), conquista('constancia', null)]);
-    expect(el.querySelector('app-quadro-medalhas')).toBeNull();
+  const diasAtras = (n: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() - n);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+
+  it('sem medalha ganha nos últimos 7 dias, não mostra a faixa, só o caminho até a próxima', () => {
+    const { el } = montar(2, [conquista('treinos', 'bronze', diasAtras(10)), conquista('constancia', null)]);
+    expect(el.querySelector('app-medalhas-faixa')).toBeNull();
     expect(el.textContent).not.toContain('Sem medalha');
     expect(el.querySelector('.proxima')!.textContent).toContain('Próxima');
     // A galeria completa continua a um toque.
     expect([...el.querySelectorAll('.ver-todas')].some((b) => b.textContent!.trim() === 'Ver todas')).toBeTrue();
   });
 
-  it('mostra só as medalhas ganhas no quadro', () => {
-    const { el } = montar(2, [conquista('treinos', 'bronze'), conquista('constancia', null)]);
-    const cartoes = [...el.querySelectorAll('app-quadro-medalhas .medalha-card')];
-    expect(cartoes.length).toBe(1);
-    expect(cartoes[0].textContent).toContain('Treinos');
-    expect(el.textContent).not.toContain('Sem medalha');
+  it('mostra numa faixa só as medalhas ganhas nos últimos 7 dias, as mais novas primeiro', () => {
+    const { el } = montar(2, [conquista('treinos', 'bronze', diasAtras(6)), conquista('constancia', 'prata', diasAtras(1))]);
+    const itens = [...el.querySelectorAll('app-medalhas-faixa .item')].map((i) => i.textContent);
+    expect(itens.length).toBe(2);
+    expect(itens[0]).toContain('Constância');
+    expect(itens[1]).toContain('Treinos');
+    expect(el.textContent).toContain('Conquistadas nos últimos 7 dias');
+  });
+
+  it('uma medalha de 7 dias atrás já fica de fora', () => {
+    const { el } = montar(2, [conquista('treinos', 'bronze', diasAtras(7))]);
+    expect(el.querySelector('app-medalhas-faixa')).toBeNull();
   });
 });
