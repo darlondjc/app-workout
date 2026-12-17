@@ -38,12 +38,12 @@
     }
   ],
   "appData": {
-    "versao": "1.40.0",
-    "titulo": "Início e Desempenho mais organizados",
+    "versao": "1.41.0",
+    "titulo": "Início que cabe na tela",
     "novidades": [
-      "Na tela Início, a semana virou o cartão \"Sua semana\", com o botão Ver calendário, o dia de hoje destacado e o progresso da meta dentro dele.",
-      "Em Desempenho, tudo ficou em seções: Esta semana, calendário, Este mês, treinos por semana, músculos e, por último, as medalhas.",
-      "Agora aparece uma só mensagem de incentivo por vez, e os números do mês mostram a comparação com o mês passado."
+      "Na tela Início, o topo, a semana e o treino de hoje agora cabem de uma vez antes do menu de baixo, em qualquer tamanho de celular.",
+      "Os exercícios do treino de hoje aparecem numa faixa que desliza sozinha, cada um com uma borda fina. Tocar na faixa abre a lista.",
+      "A semana mostra quanto falta para a meta numa linha só."
     ]
   }
 }
