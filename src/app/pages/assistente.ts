@@ -11,6 +11,7 @@ import { Icon } from '../core/icon';
   selector: 'app-assistente',
   imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'page' },
   template: `
     <header class="topo">
       <button type="button" class="voltar" (click)="voltar()" aria-label="Voltar">
@@ -67,7 +68,6 @@ import { Icon } from '../core/icon';
     }
   `,
   styles: `
-    :host { display: flex; flex-direction: column; gap: 12px; padding-bottom: 24px; }
     .topo { display: flex; align-items: center; gap: 8px; }
     .topo h1 { font-family: var(--font-display); font-size: 24px; margin: 0; }
     .voltar { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--ink); }
@@ -80,7 +80,7 @@ import { Icon } from '../core/icon';
     .msg--pessoa { align-self: flex-end; background: var(--accent-soft); border-color: var(--accent-soft-borda); }
     .msg--espera { color: var(--muted); }
     .erro { margin: 0; color: var(--perigo); font-size: 14px; }
-    .envio { display: flex; gap: 8px; position: sticky; bottom: 0; padding-top: 8px; background: var(--bg); }
+    .envio { display: flex; gap: 8px; position: sticky; bottom: calc(84px + env(safe-area-inset-bottom)); padding: 8px 0; background: var(--bg); }
     .envio input { flex: 1; min-width: 0; min-height: 52px; padding: 0 14px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; }
   `,
 })
