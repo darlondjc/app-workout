@@ -311,9 +311,10 @@
 .lista__topo {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
 }
 .lista__topo h2 {
+  margin: 0;
   font-size: 18px;
 }
 .chip-novas {
@@ -330,6 +331,8 @@
 @keyframes chip-chega { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .chip-novas { animation: none; } }
 .ver-todas {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
   padding: 0;
   border: 0;

@@ -184,12 +184,12 @@
         <h2 id="titulo-seguida">Em seguida</h2>
         <a routerLink="/fichas" class="ver-todas">Ver fichas</a>
       </div>
-      @for (f of plans.emSeguida(); track f.id; let i = $index) {
+      @for (f of plans.emSeguida(); track f.id) {
         <a class="card linha" [routerLink]="['/ficha', f.id]">
           <span class="letra">{{ plans.letra(f.id) }}</span>
           <span class="linha__texto">
             <span class="linha__nome">{{ f.nome }}</span>
-            <span class="apoio">{{ i === 0 ? 'Depois de hoje' : 'Mais adiante' }} · {{ f.itens.length }} {{ f.itens.length === 1 ? 'exercício' : 'exercícios' }}</span>
+            <span class="apoio">{{ plans.rotuloCurto(f.id) }} · {{ f.itens.length }} {{ f.itens.length === 1 ? 'exercício' : 'exercícios' }}</span>
           </span>
           <app-icon name="chevron" [size]="18" />
         </a>
