@@ -4,7 +4,7 @@
     "data": "2026-12-17",
     "titulo": "Assistente de treino (protótipo)",
     "itens": [
-      "O assistente de treino tira dúvidas de técnica, execução, descanso e prevenção de lesão. Abra pelo card na Início, pelo botão “Dúvida” durante o treino ou pelo botão no detalhe do exercício; nos dois últimos ele já sabe qual exercício você está vendo.",
+      "O assistente de treino tira dúvidas de técnica, execução, descanso e prevenção de lesão. Abra pelo card na Início, que já traz o treino de hoje, pelo botão “Dúvida” durante o treino ou pelo botão no detalhe do exercício. Ele conhece os exercícios, séries, repetições e cargas do treino em foco.",
       "Ao abrir o chat, toque em uma pergunta sugerida para começar sem digitar. O assistente não substitui médico, fisioterapeuta ou profissional de educação física."
     ]
   },

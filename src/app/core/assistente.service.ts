@@ -21,13 +21,13 @@ export class AssistenteService {
   readonly disponivel = FIREBASE_CONFIG !== null;
 
   /** Manda a pergunta com o histórico recente e devolve a resposta aos pedaços, conforme chega. */
-  async *perguntar(historico: Mensagem[], pergunta: string, contexto?: string): AsyncGenerator<string> {
+  async *perguntar(historico: Mensagem[], pergunta: string, ...contextos: string[]): AsyncGenerator<string> {
     if (!FIREBASE_CONFIG) throw new Error('assistente indisponível');
     const [app, ai] = await Promise.all([import('firebase/app'), import('firebase/ai')]);
     const instancia = app.getApps()[0] ?? app.initializeApp(FIREBASE_CONFIG);
     const modelo = ai.getGenerativeModel(ai.getAI(instancia, { backend: new ai.GoogleAIBackend() }), {
       model: MODELO_ASSISTENTE,
-      systemInstruction: montarInstrucao(contexto),
+      systemInstruction: montarInstrucao(...contextos),
       generationConfig: { maxOutputTokens: MAX_TOKENS_RESPOSTA },
     });
     const chat = modelo.startChat({

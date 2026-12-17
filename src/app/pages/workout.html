@@ -214,7 +214,7 @@
                 <button type="button" class="ver" aria-haspopup="dialog" (click)="verUltimo.set(indice())">Último treino</button>
               }
               @if (assistente.disponivel) {
-                <button type="button" class="ver" (click)="perguntar(it.exerciseId)">
+                <button type="button" class="ver" (click)="perguntar(it.exerciseId, f.id)">
                   <app-icon name="comment" [size]="14" [stroke]="2.4" /> Dúvida
                 </button>
               }

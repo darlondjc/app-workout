@@ -158,11 +158,16 @@
   }
 
   @if (assistente.disponivel) {
-    <a class="assistente-card" routerLink="/assistente">
+    <a class="assistente-card" routerLink="/assistente" [queryParams]="plans.proxima() ? { ficha: plans.proxima()!.id } : null">
       <span class="assistente-card__icone" aria-hidden="true"><app-icon name="comment" [size]="22" [stroke]="2.2" /></span>
       <span class="assistente-card__texto">
-        <strong>Assistente de treino</strong>
-        <span>Tire dúvidas de técnica, descanso e prevenção de lesão.</span>
+        @if (plans.proxima(); as prox) {
+          <strong>Dúvida sobre {{ concluidoHoje() ? 'o próximo treino' : 'o treino de hoje' }}?</strong>
+          <span>O assistente já conhece o “{{ prox.nome }}”.</span>
+        } @else {
+          <strong>Assistente de treino</strong>
+          <span>Tire dúvidas de técnica, descanso e prevenção de lesão.</span>
+        }
       </span>
       <app-icon name="chevron" [size]="18" [stroke]="2.6" />
     </a>

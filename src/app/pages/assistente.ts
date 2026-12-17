@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
-import { contextoExercicio } from '../core/assistente-contexto';
+import { contextoExercicio, contextoFicha } from '../core/assistente-contexto';
 import { AssistenteService, Mensagem } from '../core/assistente.service';
 import { ExerciseService } from '../core/exercise.service';
 import { NavegacaoService } from '../core/navegacao.service';
+import { PlanService } from '../core/plan.service';
 import { Icon } from '../core/icon';
 
 /** Protótipo do assistente: tira dúvidas de treino, com o exercício aberto como contexto (quando vier do endereço). */
@@ -22,7 +23,7 @@ import { Icon } from '../core/icon';
       Tira dúvidas de treino. Não substitui médico, fisioterapeuta ou profissional de educação física.
     </p>
 
-    @if (nomeExercicio(); as nome) {
+    @if (nomeFoco(); as nome) {
       <p class="foco">Conversando sobre: <strong>{{ nome }}</strong></p>
     }
 
@@ -86,10 +87,13 @@ import { Icon } from '../core/icon';
 export class Assistente {
   /** Exercício que originou a conversa (vem do endereço). */
   readonly exercicio = input<string>();
+  /** Treino (ficha) que originou a conversa; vai inteiro como contexto. */
+  readonly ficha = input<string>();
 
   protected readonly svc = inject(AssistenteService);
   private readonly ex = inject(ExerciseService);
   private readonly nav = inject(NavegacaoService);
+  private readonly plans = inject(PlanService);
 
   protected readonly mensagens = signal<Mensagem[]>([]);
   protected readonly pensando = signal(false);
@@ -99,15 +103,22 @@ export class Assistente {
     const id = this.exercicio();
     return id && this.ex.ready() ? this.ex.get(id) : undefined;
   });
+  private readonly alvoFicha = computed(() => {
+    const id = this.ficha();
+    return id && this.ex.ready() ? this.plans.get(id) : undefined;
+  });
+
   /** Perguntas prontas para começar a conversa sem digitar; mudam quando há um exercício em foco. */
   protected readonly sugestoes = computed(() =>
     this.alvo()
       ? ['Como executar corretamente?', 'Quais os erros mais comuns?', 'Como evitar lesão neste exercício?', 'Quantas séries e repetições fazer?']
-      : ['Como organizar a divisão dos treinos na semana?', 'Quanto descansar entre as séries?', 'Quando aumentar a carga?', 'Dor muscular depois do treino é normal?'],
+      : this.alvoFicha()
+        ? ['Esse treino está equilibrado?', 'Quanto tempo ele deve durar?', 'Como aquecer antes dele?', 'Como encurtar se eu estiver com pouco tempo?']
+        : ['Como organizar a divisão dos treinos na semana?', 'Quanto descansar entre as séries?', 'Quando aumentar a carga?', 'Dor muscular depois do treino é normal?'],
   );
-  protected readonly nomeExercicio = computed(() => {
+  protected readonly nomeFoco = computed(() => {
     const e = this.alvo();
-    return e ? this.ex.nome(e) : '';
+    return [e ? this.ex.nome(e) : '', this.alvoFicha()?.nome ?? ''].filter(Boolean).join(' · ');
   });
 
   constructor() {
@@ -138,7 +149,7 @@ export class Assistente {
     this.pensando.set(true);
     try {
       let resposta = '';
-      for await (const pedaco of this.svc.perguntar(historico, pergunta, this.contexto())) {
+      for await (const pedaco of this.svc.perguntar(historico, pergunta, ...this.contexto())) {
         resposta += pedaco;
         this.mensagens.set([...historico, { papel: 'pessoa', texto: pergunta }, { papel: 'assistente', texto: resposta }]);
         this.pensando.set(false);
@@ -150,9 +161,12 @@ export class Assistente {
     }
   }
 
-  private contexto(): string | undefined {
+  private contexto(): string[] {
     const e = this.alvo();
-    if (!e) return undefined;
-    return contextoExercicio(e, this.ex.nome(e), this.ex.labels(), this.ex.instrucoes(e).passos);
+    const f = this.alvoFicha();
+    return [
+      ...(e ? [contextoExercicio(e, this.ex.nome(e), this.ex.labels(), this.ex.instrucoes(e).passos)] : []),
+      ...(f ? [contextoFicha(f, (id) => { const x = this.ex.get(id); return x ? this.ex.nome(x) : id; })] : []),
+    ];
   }
 }

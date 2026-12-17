@@ -55,8 +55,8 @@ export class Workout {
   private readonly ex = inject(ExerciseService);
   /** Sem o arquivo de exercícios o treino não mostra nomes nem fotos: espera, ou avisa e deixa tentar de novo. */
   /** Abre o assistente já com este exercício; o treino segue guardado e a pessoa volta por onde veio. */
-  protected perguntar(id: string): void {
-    void this.router.navigate(['/assistente'], { queryParams: { exercicio: id } });
+  protected perguntar(id: string, ficha: string): void {
+    void this.router.navigate(['/assistente'], { queryParams: { exercicio: id, ficha } });
   }
 
   protected readonly exerciciosProntos = this.ex.ready;
