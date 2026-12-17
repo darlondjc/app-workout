@@ -9,6 +9,16 @@ Estado: **planejamento**. Nada disso está implementado. Valores de preço são 
 - O assistente fica em um **plano pago**. Preços e planos serão definidos depois, fora deste documento.
 - Primeira versão: **só tirar dúvidas**. Sugestões de treino vêm depois, no mesmo caminho técnico.
 
+## Modo de funcionamento (`core/assistente.config.ts`)
+
+Uma constante, `MODO_ASSISTENTE`, define o que o build faz; para mudar, troque o valor e publique de novo.
+
+| Valor | Comportamento |
+|---|---|
+| `desligado` | O assistente some de todas as telas. |
+| `teste` | Respostas prontas de exemplo (`core/assistente-teste.ts`), sem IA, sem Firebase e sem custo. O chat avisa "Modo teste". Padrão atual. |
+| `ia` | Responde pelo Gemini (Firebase AI Logic); exige o Firebase configurado e o AI Logic ativado no console. |
+
 ## Por que não "free" em produção
 
 - A camada gratuita das APIs tem limite baixo e a cota é do projeto, não de cada usuário: um pico trava todos.

@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { montarInstrucao } from './assistente-contexto';
+import { MODO_ASSISTENTE } from './assistente.config';
+import { respostaDeExemplo, respostaEmPedacos } from './assistente-teste';
 import { FIREBASE_CONFIG } from './firebase.config';
 
 /** Modelo do protótipo (camada gratuita via Firebase AI Logic). Confirmar o nome vigente no console antes de usar. */
@@ -17,11 +19,17 @@ export interface Mensagem {
 /** Protótipo: chama o modelo direto do app. Em produção a chamada passa por uma Cloud Function com cota por usuário. */
 @Injectable({ providedIn: 'root' })
 export class AssistenteService {
-  /** Falso quando o Firebase não está configurado (o app segue só no aparelho). */
-  readonly disponivel = FIREBASE_CONFIG !== null;
+  /** Respostas prontas de exemplo, sem IA (veja `assistente.config.ts`). */
+  readonly modoTeste = MODO_ASSISTENTE === 'teste';
+  /** Falso com o assistente desligado, ou, no modo IA, sem o Firebase configurado (o app segue só no aparelho). */
+  readonly disponivel = MODO_ASSISTENTE === 'teste' || (MODO_ASSISTENTE === 'ia' && FIREBASE_CONFIG !== null);
 
   /** Manda a pergunta com o histórico recente e devolve a resposta aos pedaços, conforme chega. */
   async *perguntar(historico: Mensagem[], pergunta: string, ...contextos: string[]): AsyncGenerator<string> {
+    if (this.modoTeste) {
+      yield* respostaEmPedacos(respostaDeExemplo(pergunta));
+      return;
+    }
     if (!FIREBASE_CONFIG) throw new Error('assistente indisponível');
     const [app, ai] = await Promise.all([import('firebase/app'), import('firebase/ai')]);
     const instancia = app.getApps()[0] ?? app.initializeApp(FIREBASE_CONFIG);

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { contextoExercicio, contextoFicha } from '../core/assistente-contexto';
 import { AssistenteService, Mensagem } from '../core/assistente.service';
+import { SUGESTOES } from '../core/assistente-teste';
 import { ExerciseService } from '../core/exercise.service';
 import { NavegacaoService } from '../core/navegacao.service';
 import { PlanService } from '../core/plan.service';
@@ -24,12 +25,16 @@ import { Icon } from '../core/icon';
       Tira dúvidas de treino. Não substitui médico, fisioterapeuta ou profissional de educação física.
     </p>
 
+    @if (svc.modoTeste) {
+      <p class="teste" role="note"><strong>Modo teste:</strong> as respostas são de exemplo, não vêm de uma IA.</p>
+    }
+
     @if (nomeFoco(); as nome) {
       <p class="foco">Conversando sobre: <strong>{{ nome }}</strong></p>
     }
 
     @if (!svc.disponivel) {
-      <p class="apoio">O assistente precisa da conta conectada ao Firebase, que não está configurada neste app.</p>
+      <p class="apoio">O assistente não está disponível neste app.</p>
     } @else {
       @if (mensagens().length === 0) {
         <ul class="sugestoes" aria-label="Perguntas sugeridas">
@@ -72,6 +77,7 @@ import { Icon } from '../core/icon';
     .topo h1 { font-family: var(--font-display); font-size: 24px; margin: 0; }
     .voltar { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--ink); }
     .aviso, .apoio { margin: 0; font-size: 13px; color: var(--muted); }
+    .teste { margin: 0; padding: 8px 12px; border-radius: 12px; font-size: 13px; background: var(--accent-soft); border: 1px solid var(--accent-soft-borda); }
     .foco { margin: 0; font-size: 14px; }
     .sugestoes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
     .sugestao { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 16px; border: 1.5px solid var(--accent-soft-borda); background: var(--accent-soft); color: var(--ink); font: inherit; font-weight: 600; text-align: left; }
@@ -110,11 +116,7 @@ export class Assistente {
 
   /** Perguntas prontas para começar a conversa sem digitar; mudam quando há um exercício em foco. */
   protected readonly sugestoes = computed(() =>
-    this.alvo()
-      ? ['Como executar corretamente?', 'Quais os erros mais comuns?', 'Como evitar lesão neste exercício?', 'Quantas séries e repetições fazer?']
-      : this.alvoFicha()
-        ? ['Esse treino está equilibrado?', 'Quanto tempo ele deve durar?', 'Como aquecer antes dele?', 'Como encurtar se eu estiver com pouco tempo?']
-        : ['Como organizar a divisão dos treinos na semana?', 'Quanto descansar entre as séries?', 'Quando aumentar a carga?', 'Dor muscular depois do treino é normal?'],
+    this.alvo() ? SUGESTOES.exercicio : this.alvoFicha() ? SUGESTOES.ficha : SUGESTOES.geral,
   );
   protected readonly nomeFoco = computed(() => {
     const e = this.alvo();
