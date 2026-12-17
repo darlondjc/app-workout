@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { contextoExercicio, contextoFicha } from '../core/assistente-contexto';
 import { AssistenteService, Mensagem } from '../core/assistente.service';
 import { SUGESTOES } from '../core/assistente-teste';
@@ -44,7 +44,7 @@ import { Icon } from '../core/icon';
         </ul>
       }
 
-      <ol class="conversa" aria-live="polite" aria-label="Conversa">
+      <ol #conversa class="conversa" aria-live="polite" aria-label="Conversa">
         @for (m of mensagens(); track $index) {
           <li class="msg" [class.msg--pessoa]="m.papel === 'pessoa'">{{ m.texto }}</li>
         }
@@ -82,11 +82,11 @@ import { Icon } from '../core/icon';
     .sugestoes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
     .sugestao { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 16px; border: 1.5px solid var(--accent-soft-borda); background: var(--accent-soft); color: var(--ink); font: inherit; font-weight: 600; text-align: left; }
     .conversa { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-    .msg { align-self: flex-start; max-width: 88%; padding: 10px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); white-space: pre-wrap; }
+    .msg { scroll-margin-top: 16px; align-self: flex-start; max-width: 88%; padding: 10px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); white-space: pre-wrap; }
     .msg--pessoa { align-self: flex-end; background: var(--accent-soft); border-color: var(--accent-soft-borda); }
     .msg--espera { color: var(--muted); }
     .erro { margin: 0; color: var(--perigo); font-size: 14px; }
-    .envio { display: flex; gap: 8px; position: sticky; bottom: calc(84px + env(safe-area-inset-bottom)); padding: 8px 0; background: var(--bg); }
+    .envio { display: flex; gap: 8px; position: sticky; bottom: calc(84px + env(safe-area-inset-bottom)); padding: 8px 0; background: var(--bg); box-shadow: 0 16px 0 var(--bg); }
     .envio input { flex: 1; min-width: 0; min-height: 52px; padding: 0 14px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; }
   `,
 })
@@ -100,6 +100,8 @@ export class Assistente {
   private readonly ex = inject(ExerciseService);
   private readonly nav = inject(NavegacaoService);
   private readonly plans = inject(PlanService);
+  private readonly injector = inject(Injector);
+  private readonly conversa = viewChild<ElementRef<HTMLOListElement>>('conversa');
 
   protected readonly mensagens = signal<Mensagem[]>([]);
   protected readonly pensando = signal(false);
@@ -128,6 +130,19 @@ export class Assistente {
     effect(() => {
       const id = this.exercicio();
       if (id) this.ex.carregarInstrucoes(id);
+    });
+    // A cada mensagem nova, leva a tela até a última pergunta: ela e a resposta ficam visíveis, e uma resposta longa
+    // começa a ser lida pelo início, em vez de aparecer escondida abaixo do campo de envio.
+    effect(() => {
+      if (this.mensagens().length === 0) return;
+      afterNextRender(
+        () => {
+          const perguntas = this.conversa()?.nativeElement.querySelectorAll('.msg--pessoa');
+          const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          perguntas?.[perguntas.length - 1]?.scrollIntoView({ block: 'start', behavior: reduzir ? 'auto' : 'smooth' });
+        },
+        { injector: this.injector },
+      );
     });
   }
 
