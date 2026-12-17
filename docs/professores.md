@@ -36,6 +36,7 @@ Uma conta pode ter vários papéis (o professor também treina). Sem Firebase co
 ## Fases
 
 1. **Base** (feita): regras + 60 testes no emulador, papéis no `CloudService`, guardas `soAdmin`, `soProfissional`, `semVinculo`.
+   - **Importação da balança** (núcleo pronto, sem tela): `core/importar-balanca.ts`. O professor escolhe a marca (Withings, Xiaomi/Zepp Life, Omron, InBody ou "Outra"), o app sugere o mapeamento das colunas e o professor confere e ajusta numa prévia antes de importar. Converte unidades (gordura/água em kg → %, músculo/osso em % → kg, libras → kg), aceita CSV com `,` `;` ou tabulação, números `70,5` ou `70.5` e datas ISO, `dd/mm/aaaa` ou epoch. Um exame por dia (o último do dia vale). **Os nomes de coluna de cada marca ainda não foram conferidos com arquivos reais**: por isso a prévia com mapeamento é obrigatória; ao receber um arquivo de exemplo de cada balança, ajustar os perfis.
 2. Painel do admin: professores e planos.
 3. Painel do professor: alunos (dados, situação) e convite.
 4. Fichas prescritas: editor no painel e fichas do professor no app do aluno.
