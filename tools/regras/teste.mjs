@@ -1,5 +1,5 @@
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, writeBatch } from 'firebase/firestore';
 import { readFileSync } from 'node:fs';
 
 // Testa o firestore.rules do repositório no emulador: os fluxos do app têm de passar e os ataques a grupos e ligações
@@ -13,6 +13,8 @@ async function rodar(rotulo, arquivo) {
     firestore: { rules: readFileSync(arquivo, 'utf8'), host: '127.0.0.1', port: 8089 },
   });
   const db = (u) => env.authenticatedContext(u).firestore();
+  // Login com e-mail: `ver` falso simula e-mail não verificado.
+  const dbEmail = (u, email, ver = true) => env.authenticatedContext(u, { email, email_verified: ver }).firestore();
   const sem = (f) => env.withSecurityRulesDisabled((c) => f(c.firestore()));
   const semear = () => sem(async (d) => {
     await setDoc(doc(d, 'grupos/G1'), { dono: 'owner', membros: ['owner', 'a', 'b', 'c'], pedidos: [], acesso: 'aberto', nome: 'G' });
@@ -20,6 +22,24 @@ async function rodar(rotulo, arquivo) {
     await setDoc(doc(d, 'grupos/G3'), { dono: 'owner', membros: ['owner', 'a', 'b'], pedidos: [], acesso: 'aprovado', nome: 'G3' });
     await setDoc(doc(d, `conexoes/${chave('a', 'b')}`), { membros: ['a', 'b'], grupos: ['G1'] });
     await setDoc(doc(d, 'usuarios/b/sessoes/s1'), { id: 's1' });
+    // Professores e alunos: ids de professor são o e-mail em minúsculas.
+    await setDoc(doc(d, 'admins/adm'), { criadoEm: 1 });
+    await setDoc(doc(d, 'planos/p1'), { nome: 'Básico', limiteAlunos: 10, valorCentavos: 4990, ativo: true });
+    await setDoc(doc(d, 'profissionais/prof@x.com'), { nome: 'Prof', email: 'prof@x.com', planoId: 'p1', situacao: 'ativo', criadoEm: 1 });
+    await setDoc(doc(d, 'profissionais/outro@x.com'), { nome: 'Outro', email: 'outro@x.com', planoId: 'p1', situacao: 'ativo', criadoEm: 1 });
+    await setDoc(doc(d, 'profissionais/off@x.com'), { nome: 'Off', email: 'off@x.com', planoId: 'p1', situacao: 'inativo', criadoEm: 1 });
+    // A1: cadastro novo (ainda sem aceite). A2: já aceito pela conta `al2`. A3: aluno de outro professor.
+    await setDoc(doc(d, 'alunos/A1'), { nome: 'Ana', email: 'ana@x.com', profissional: 'prof@x.com', situacao: 'ativo', criadoEm: 1 });
+    await setDoc(doc(d, 'alunos/A2'), { nome: 'Beto', email: 'beto@x.com', profissional: 'prof@x.com', situacao: 'ativo', uid: 'al2', aceiteEm: 5, criadoEm: 1 });
+    await setDoc(doc(d, 'alunos/A3'), { nome: 'Caio', email: 'caio@x.com', profissional: 'outro@x.com', situacao: 'ativo', uid: 'al3', aceiteEm: 5, criadoEm: 1 });
+    await setDoc(doc(d, 'alunos/A5'), { nome: 'Beto', email: 'beto@x.com', profissional: 'outro@x.com', situacao: 'ativo', criadoEm: 1 });
+    await setDoc(doc(d, 'vinculos/al2'), { alunoId: 'A2', profissional: 'prof@x.com', aceiteEm: 5 });
+    await setDoc(doc(d, 'vinculos/al3'), { alunoId: 'A3', profissional: 'outro@x.com', aceiteEm: 5 });
+    await setDoc(doc(d, 'usuarios/al2/sessoes/s1'), { id: 's1' });
+    await setDoc(doc(d, 'usuarios/al3/sessoes/s1'), { id: 's1' });
+    await setDoc(doc(d, 'alunos/A2/exames/e1'), { data: '2026-01-01', medidas: { gordura: 20 }, criadoEm: 1 });
+    await setDoc(doc(d, 'alunos/A1/exames/e1'), { data: '2026-01-01', medidas: { gordura: 20 }, criadoEm: 1 });
+    await setDoc(doc(d, 'alunos/A2/fichas/f1'), { nome: 'Treino A', itens: [], criadoEm: 1 });
   });
   const casos = [];
   const t = (nome, deveria, fn) => casos.push({ nome, deveria, fn });
@@ -185,6 +205,116 @@ async function rodar(rotulo, arquivo) {
   t('legítimo: apagar a própria sessão', true, () => deleteDoc(doc(db('a'), 'usuarios/a/sessoes/s1')));
   t('ATAQUE: sessão com nota enorme', false, () => setDoc(doc(db('a'), 'usuarios/a/sessoes/s1'), { id: 's1', data: '2026-01-01', fichaId: 'f', nota: grande(5000) }));
   t('ATAQUE: sessão com milhares de exercícios', false, () => setDoc(doc(db('a'), 'usuarios/a/sessoes/s1'), { id: 's1', data: '2026-01-01', fichaId: 'f', registros: Array.from({ length: 101 }, () => ({ exerciseId: 'x', series: [] })) }));
+
+  // ---- Professores e alunos ----
+  const novoAluno = { nome: 'Dani', email: 'dani@x.com', profissional: 'prof@x.com', situacao: 'ativo', criadoEm: 2 };
+  const prof = () => dbEmail('pu', 'Prof@X.com');
+  t('legítimo: admin cadastra professor', true, () => setDoc(doc(db('adm'), 'profissionais/novo@x.com'), { nome: 'N', email: 'novo@x.com', planoId: 'p1', situacao: 'ativo', criadoEm: 2 }));
+  t('legítimo: admin cadastra plano', true, () => setDoc(doc(db('adm'), 'planos/p2'), { nome: 'Pro', limiteAlunos: 50, valorCentavos: 9990, ativo: true }));
+  t('legítimo: pessoa descobre que é admin', true, () => getDoc(doc(db('adm'), 'admins/adm')));
+  t('legítimo: professor (e-mail com maiúsculas) lê o próprio cadastro', true, () => getDoc(doc(prof(), 'profissionais/prof@x.com')));
+  t('legítimo: professor lê os planos', true, () => getDoc(doc(prof(), 'planos/p1')));
+  t('legítimo: professor cadastra aluno', true, () => setDoc(doc(prof(), 'alunos/N1'), novoAluno));
+  t('legítimo: professor edita dados e situação do aluno', true, () => updateDoc(doc(prof(), 'alunos/A1'), { situacao: 'inativo', telefone: '11999999999' }));
+  t('legítimo: professor edita aluno já vinculado', true, () => updateDoc(doc(prof(), 'alunos/A2'), { objetivo: 'Hipertrofia' }));
+  t('legítimo: professor lista os próprios alunos', true, () => getDocs(query(collection(prof(), 'alunos'), where('profissional', '==', 'prof@x.com'))));
+  t('legítimo: aluno acha o próprio cadastro pelo e-mail', true, () => getDocs(query(collection(dbEmail('u1', 'Ana@x.com'), 'alunos'), where('email', '==', 'ana@x.com'))));
+  t('legítimo: aluno aceita o vínculo (lote com vinculos)', true, () => {
+    const d = dbEmail('al1', 'ana@x.com');
+    const b = writeBatch(d);
+    b.update(doc(d, 'alunos/A1'), { uid: 'al1', aceiteEm: 9 });
+    b.set(doc(d, 'vinculos/al1'), { alunoId: 'A1', profissional: 'prof@x.com', aceiteEm: 9 });
+    return b.commit();
+  });
+  t('legítimo: aluno aceita outro professor e troca o vínculo', true, () => {
+    const d = dbEmail('al2', 'beto@x.com');
+    const b = writeBatch(d);
+    b.update(doc(d, 'alunos/A5'), { uid: 'al2', aceiteEm: 9 });
+    b.set(doc(d, 'vinculos/al2'), { alunoId: 'A5', profissional: 'outro@x.com', aceiteEm: 9 });
+    return b.commit();
+  });
+  t('ATAQUE: professor antigo ainda lê o histórico depois da troca de vínculo', false, async () => {
+    await sem(async (d) => setDoc(doc(d, 'vinculos/al2'), { alunoId: 'A5', profissional: 'outro@x.com', aceiteEm: 9 }));
+    await sem(async (d) => updateDoc(doc(d, 'alunos/A5'), { uid: 'al2', aceiteEm: 9 }));
+    return getDoc(doc(prof(), 'usuarios/al2/sessoes/s1'));
+  });
+  t('legítimo: aluno lê o próprio vínculo', true, () => getDoc(doc(db('al2'), 'vinculos/al2')));
+  t('legítimo: aluno desfaz o vínculo', true, () => deleteDoc(doc(db('al2'), 'vinculos/al2')));
+  t('legítimo: professor lê o histórico do aluno vinculado', true, () => getDoc(doc(prof(), 'usuarios/al2/sessoes/s1')));
+  t('legítimo: professor lê o histórico completo do aluno (consulta)', true, () => getDocs(collection(prof(), 'usuarios/al2/sessoes')));
+  t('legítimo: professor grava exame do aluno vinculado', true, () => setDoc(doc(prof(), 'alunos/A2/exames/e2'), { data: '2026-02-01', medidas: { gordura: 19.5, musculo: 40 }, origem: 'csv', criadoEm: 3 }));
+  t('legítimo: professor grava exame antes do aceite', true, () => setDoc(doc(prof(), 'alunos/A1/exames/e2'), { data: '2026-02-01', medidas: { gordura: 19.5 }, criadoEm: 3 }));
+  t('legítimo: professor grava ficha do aluno', true, () => setDoc(doc(prof(), 'alunos/A2/fichas/f2'), { nome: 'Treino B', itens: [], criadoEm: 3 }));
+  t('legítimo: aluno vinculado lê exame e ficha', true, async () => {
+    const d = dbEmail('al2', 'beto@x.com');
+    await getDoc(doc(d, 'alunos/A2/exames/e1'));
+    await getDoc(doc(d, 'alunos/A2/fichas/f1'));
+    await getDocs(collection(d, 'alunos/A2/fichas'));
+  });
+  t('legítimo: professor apaga aluno', true, () => deleteDoc(doc(prof(), 'alunos/A1')));
+
+  t('ATAQUE: pessoa comum se cadastra como professor', false, () => setDoc(doc(dbEmail('x', 'x@x.com'), 'profissionais/x@x.com'), { nome: 'X', email: 'x@x.com', planoId: 'p1', situacao: 'ativo', criadoEm: 2 }));
+  t('ATAQUE: professor muda a própria situação/plano', false, () => updateDoc(doc(prof(), 'profissionais/prof@x.com'), { planoId: 'p2' }));
+  t('ATAQUE: pessoa comum se cria admin', false, () => setDoc(doc(db('x'), 'admins/x'), { criadoEm: 1 }));
+  t('ATAQUE: professor cria plano', false, () => setDoc(doc(prof(), 'planos/p9'), { nome: 'Grátis', limiteAlunos: 9999, valorCentavos: 0, ativo: true }));
+  t('ATAQUE: e-mail não verificado se passa por professor', false, () => getDoc(doc(dbEmail('pu', 'prof@x.com', false), 'profissionais/prof@x.com')));
+  t('ATAQUE: e-mail não verificado cadastra aluno', false, () => setDoc(doc(dbEmail('pu', 'prof@x.com', false), 'alunos/N1'), novoAluno));
+  t('ATAQUE: professor inativo cadastra aluno', false, () => setDoc(doc(dbEmail('po', 'off@x.com'), 'alunos/N1'), { ...novoAluno, profissional: 'off@x.com' }));
+  t('ATAQUE: professor cadastra aluno em nome de outro professor', false, () => setDoc(doc(prof(), 'alunos/N1'), { ...novoAluno, profissional: 'outro@x.com' }));
+  t('ATAQUE: professor cadastra aluno já vinculado (uid/aceite forjados)', false, () => setDoc(doc(prof(), 'alunos/N1'), { ...novoAluno, uid: 'zz', aceiteEm: 1 }));
+  t('ATAQUE: e-mail do aluno com maiúsculas', false, () => setDoc(doc(prof(), 'alunos/N1'), { ...novoAluno, email: 'Dani@x.com' }));
+  t('ATAQUE: professor lê aluno de outro professor', false, () => getDoc(doc(prof(), 'alunos/A3')));
+  t('ATAQUE: professor lê todos os alunos (consulta aberta)', false, () => getDocs(collection(prof(), 'alunos')));
+  t('ATAQUE: professor troca o e-mail do aluno', false, () => updateDoc(doc(prof(), 'alunos/A1'), { email: 'outra@x.com' }));
+  t('ATAQUE: professor força o aceite do aluno', false, () => updateDoc(doc(prof(), 'alunos/A1'), { uid: 'zz', aceiteEm: 9 }));
+  t('ATAQUE: professor passa o aluno para outro professor', false, () => updateDoc(doc(prof(), 'alunos/A1'), { profissional: 'outro@x.com' }));
+  t('ATAQUE: outro professor edita aluno alheio', false, () => updateDoc(doc(dbEmail('ou', 'outro@x.com'), 'alunos/A1'), { situacao: 'inativo' }));
+  t('ATAQUE: aluno aceita o cadastro de outra pessoa', false, () => {
+    const d = dbEmail('mal', 'mal@x.com');
+    const b = writeBatch(d);
+    b.update(doc(d, 'alunos/A1'), { uid: 'mal', aceiteEm: 9 });
+    b.set(doc(d, 'vinculos/mal'), { alunoId: 'A1', profissional: 'prof@x.com', aceiteEm: 9 });
+    return b.commit();
+  });
+  t('ATAQUE: e-mail não verificado aceita o vínculo', false, () => {
+    const d = dbEmail('al1', 'ana@x.com', false);
+    const b = writeBatch(d);
+    b.update(doc(d, 'alunos/A1'), { uid: 'al1', aceiteEm: 9 });
+    b.set(doc(d, 'vinculos/al1'), { alunoId: 'A1', profissional: 'prof@x.com', aceiteEm: 9 });
+    return b.commit();
+  });
+  t('ATAQUE: aluno muda o que não é uid/aceite no próprio cadastro', false, () => {
+    const d = dbEmail('al1', 'ana@x.com');
+    const b = writeBatch(d);
+    b.update(doc(d, 'alunos/A1'), { uid: 'al1', aceiteEm: 9, profissional: 'outro@x.com' });
+    return b.commit();
+  });
+  t('ATAQUE: aluno aceita com o uid de outra pessoa', false, () => updateDoc(doc(dbEmail('al1', 'ana@x.com'), 'alunos/A1'), { uid: 'outro', aceiteEm: 9 }));
+  t('ATAQUE: aluno refaz o aceite já dado', false, () => updateDoc(doc(dbEmail('al2', 'beto@x.com'), 'alunos/A2'), { uid: 'al2', aceiteEm: 99 }));
+  t('ATAQUE: vínculo sem aceite no cadastro', false, () => setDoc(doc(dbEmail('al1', 'ana@x.com'), 'vinculos/al1'), { alunoId: 'A1', profissional: 'prof@x.com', aceiteEm: 9 }));
+  t('ATAQUE: vínculo apontando para outro professor', false, () => {
+    const d = dbEmail('al1', 'ana@x.com');
+    const b = writeBatch(d);
+    b.update(doc(d, 'alunos/A1'), { uid: 'al1', aceiteEm: 9 });
+    b.set(doc(d, 'vinculos/al1'), { alunoId: 'A1', profissional: 'outro@x.com', aceiteEm: 9 });
+    return b.commit();
+  });
+  t('ATAQUE: gravar vínculo de outra pessoa', false, () => setDoc(doc(db('x'), 'vinculos/al2'), { alunoId: 'A2', profissional: 'prof@x.com', aceiteEm: 5 }));
+  t('ATAQUE: ler o vínculo de outra pessoa', false, () => getDoc(doc(db('x'), 'vinculos/al2')));
+  t('ATAQUE: professor lê histórico de aluno de outro professor', false, () => getDoc(doc(prof(), 'usuarios/al3/sessoes/s1')));
+  t('ATAQUE: professor lê histórico de quem não aceitou', false, () => getDoc(doc(prof(), 'usuarios/al1/sessoes/s1')));
+  t('ATAQUE: professor inativo lê histórico do aluno', false, () => getDoc(doc(dbEmail('po', 'off@x.com'), 'usuarios/al2/sessoes/s1')));
+  t('ATAQUE: e-mail não verificado lê histórico do aluno', false, () => getDoc(doc(dbEmail('pu', 'prof@x.com', false), 'usuarios/al2/sessoes/s1')));
+  t('ATAQUE: professor grava no histórico do aluno', false, () => setDoc(doc(prof(), 'usuarios/al2/sessoes/s9'), { id: 's9', data: '2026-01-01', fichaId: 'f' }));
+  t('ATAQUE: professor lê o estado (fichas próprias) do aluno', false, () => getDoc(doc(prof(), 'usuarios/al2')));
+  t('ATAQUE: aluno grava exame', false, () => setDoc(doc(dbEmail('al2', 'beto@x.com'), 'alunos/A2/exames/e9'), { data: '2026-02-01', medidas: { gordura: 5 }, criadoEm: 3 }));
+  t('ATAQUE: aluno grava a própria ficha prescrita', false, () => setDoc(doc(dbEmail('al2', 'beto@x.com'), 'alunos/A2/fichas/f9'), { nome: 'Minha', itens: [], criadoEm: 3 }));
+  t('ATAQUE: aluno lê exame antes do aceite', false, () => getDoc(doc(dbEmail('al1', 'ana@x.com'), 'alunos/A1/exames/e1')));
+  t('ATAQUE: aluno lê exame de outro aluno', false, () => getDoc(doc(dbEmail('al2', 'beto@x.com'), 'alunos/A3/fichas/f1')));
+  t('ATAQUE: outro professor lê exame do aluno', false, () => getDoc(doc(dbEmail('ou', 'outro@x.com'), 'alunos/A2/exames/e1')));
+  t('ATAQUE: outro professor grava ficha no aluno', false, () => setDoc(doc(dbEmail('ou', 'outro@x.com'), 'alunos/A2/fichas/f9'), { nome: 'X', itens: [], criadoEm: 3 }));
+  t('ATAQUE: exame com campo extra', false, () => setDoc(doc(prof(), 'alunos/A2/exames/e9'), { data: '2026-02-01', medidas: {}, criadoEm: 3, admin: true }));
+  t('ATAQUE: ficha com milhares de itens', false, () => setDoc(doc(prof(), 'alunos/A2/fichas/f9'), { nome: 'X', itens: Array.from({ length: 101 }, () => ({})), criadoEm: 3 }));
 
   let ok = 0;
   const linhas = [];

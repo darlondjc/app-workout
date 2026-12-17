@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { logado } from './core/auth.guard';
+import { semVinculo } from './core/papeis.guard';
 
 /** Desempenho (antes Stats) e Ajustes já foram abas do Perfil; os links antigos (`/perfil?aba=stats`) levam às páginas próprias. */
 export const semAbas: CanActivateFn = (rota) => {
@@ -37,19 +38,19 @@ export const routes: Routes = [
   },
   {
     path: 'fichas/nova',
-    canActivate: [logado],
+    canActivate: [logado, semVinculo],
     title: 'Nova ficha · App Workout',
     loadComponent: () => import('./pages/new-plan').then((m) => m.NewPlan),
   },
   {
     path: 'fichas/importar',
-    canActivate: [logado],
+    canActivate: [logado, semVinculo],
     title: 'Importar ficha · App Workout',
     loadComponent: () => import('./pages/import-plan').then((m) => m.ImportPlan),
   },
   {
     path: 'fichas/treino-novo',
-    canActivate: [logado],
+    canActivate: [logado, semVinculo],
     title: 'Adicionar treino · App Workout',
     loadComponent: () => import('./pages/new-workout').then((m) => m.NewWorkout),
   },
@@ -61,13 +62,13 @@ export const routes: Routes = [
   },
   {
     path: 'fichas/sugestao',
-    canActivate: [logado],
+    canActivate: [logado, semVinculo],
     title: 'Sugerir ficha · App Workout',
     loadComponent: () => import('./pages/suggest').then((m) => m.Suggest),
   },
   {
     path: 'fichas/personalizada',
-    canActivate: [logado],
+    canActivate: [logado, semVinculo],
     title: 'Ficha personalizada · App Workout',
     loadComponent: () => import('./pages/custom-plan').then((m) => m.CustomPlan),
   },

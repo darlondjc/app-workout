@@ -2,6 +2,7 @@ import { Injectable, effect, inject, signal, untracked } from '@angular/core';
 import { FIREBASE_CONFIG } from './firebase.config';
 import type { FirebaseBackend } from './firebase.backend';
 import { MedalhasService } from './medalhas.service';
+import { Papeis, SEM_PAPEIS } from './papeis';
 import { PlanService } from './plan.service';
 import { SocialBackend } from './social';
 import { AlvoLocal, NuvemBackend, Provedor, Sincronizador, StatusSync, Usuario } from './sync';
@@ -28,6 +29,10 @@ export class CloudService {
 
   /** Disponível quando há alguém logado de verdade; a parte social começa daí. */
   readonly social = signal<{ uid: string; api: SocialBackend; nuvem: NuvemBackend } | null>(null);
+
+  /** Admin, professor ou aluno vinculado a um professor. Só vale depois de `papeisDoUsuario()` resolver. */
+  readonly papeis = signal<Papeis>(SEM_PAPEIS);
+  private papeisCarga?: { uid: string; promessa: Promise<Papeis> };
 
   private backend?: FirebaseBackend;
   /** Ações em andamento: uma tentativa de login cancelada não pode desligar o `ocupado` da seguinte. */
@@ -128,6 +133,8 @@ export class CloudService {
       this.sinc = undefined;
       // Os dados continuam na nuvem; o aparelho fica limpo para a próxima pessoa.
       this.social.set(null);
+      this.papeisCarga = undefined;
+      this.papeis.set(SEM_PAPEIS);
       this.plans.limparLocal();
       this.medalhas.limpar();
       this.esquecer();
@@ -164,7 +171,12 @@ export class CloudService {
     this.pronto.set(true);
     this.resolverPronto();
     this.social.set(u && this.backend ? { uid: u.uid, api: this.backend.social(), nuvem: this.backend } : null);
-    if (!u || !this.backend) return;
+    if (!u || !this.backend) {
+      this.papeisCarga = undefined;
+      this.papeis.set(SEM_PAPEIS);
+      return;
+    }
+    void this.papeisDoUsuario();
     this.lembrar();
     this.sinc ??= new Sincronizador(this.backend, this.alvo, u.uid, (s, e) => {
       this.status.set(s);
@@ -172,6 +184,20 @@ export class CloudService {
       else if (s === 'ok') this.erro.set('');
     });
     if (this.status() === 'parado' || this.status() === 'erro') this.sinc.iniciar();
+  }
+
+  /** Lê (uma vez por login) os papéis da pessoa e os deixa em `papeis`. Sem login ou sem Firebase, não há papéis. */
+  papeisDoUsuario(): Promise<Papeis> {
+    const u = this.usuario();
+    if (!u || !this.backend) return Promise.resolve(SEM_PAPEIS);
+    if (this.papeisCarga?.uid !== u.uid) {
+      const promessa = this.backend.papeis(u.uid, u.email).then((p) => {
+        if (this.papeisCarga?.uid === u.uid) this.papeis.set(p);
+        return p;
+      });
+      this.papeisCarga = { uid: u.uid, promessa };
+    }
+    return this.papeisCarga.promessa;
   }
 
   private mensagem(codigo: string): string {

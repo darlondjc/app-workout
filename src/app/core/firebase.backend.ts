@@ -1,9 +1,11 @@
 import type { FirebaseOptions } from 'firebase/app';
 import type { Auth } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
+import { lerPapeis } from './firebase.papeis';
 import { FirebaseSocial } from './firebase.social';
 import { JanelaLogin } from './janela-login';
 import { Sessao } from './models';
+import { Papeis } from './papeis';
 import { Cancelar, DocEstado, NuvemBackend, Provedor, Usuario } from './sync';
 
 const CHAVE_EMAIL = 'app-workout:email-login';
@@ -41,6 +43,11 @@ export class FirebaseBackend implements NuvemBackend {
   /** Parte social (amigos, timeline, curtidas e comentários) sobre o mesmo banco. */
   social(): FirebaseSocial {
     return new FirebaseSocial(this.m.fs, this.db);
+  }
+
+  /** Admin, professor e vínculo da pessoa logada (veja `core/papeis.ts`). */
+  papeis(uid: string, email: string): Promise<Papeis> {
+    return lerPapeis(this.m.fs, this.db, uid, email);
   }
 
   aoMudarUsuario(cb: (u: Usuario | null) => void, erro: (e: unknown) => void): Cancelar {
