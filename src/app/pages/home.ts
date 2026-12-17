@@ -10,6 +10,7 @@ import { CloudService } from '../core/cloud.service';
 import { Dialogo } from '../core/dialogo';
 import { ExercicioDialogo } from '../core/exercicio-dialogo';
 import { ExerciseService } from '../core/exercise.service';
+import { AssistenteService } from '../core/assistente.service';
 import { Icon } from '../core/icon';
 import { MedalhasGaleria } from '../core/medalhas-galeria';
 import { NOMES_NIVEL, TipoConquista, formatarProgresso, historicoDeRecordes, ordenarPorNivel, proximaConquista } from '../core/medalhas';
@@ -74,6 +75,7 @@ export class Home {
   protected readonly hojeISO = dataLocal(this.agora);
 
   protected readonly nuvem = inject(CloudService);
+  protected readonly assistente = inject(AssistenteService);
   protected readonly social = inject(SocialService);
   private readonly peso = inject(PesoService);
   protected readonly primeiroNome = computed(() => this.nuvem.usuario()?.nome.trim().split(/\s+/)[0] ?? '');

@@ -29,6 +29,14 @@ import { Icon } from '../core/icon';
     @if (!svc.disponivel) {
       <p class="apoio">O assistente precisa da conta conectada ao Firebase, que não está configurada neste app.</p>
     } @else {
+      @if (mensagens().length === 0) {
+        <ul class="sugestoes" aria-label="Perguntas sugeridas">
+          @for (s of sugestoes(); track s) {
+            <li><button type="button" class="sugestao" (click)="perguntarTexto(s)">{{ s }}</button></li>
+          }
+        </ul>
+      }
+
       <ol class="conversa" aria-live="polite" aria-label="Conversa">
         @for (m of mensagens(); track $index) {
           <li class="msg" [class.msg--pessoa]="m.papel === 'pessoa'">{{ m.texto }}</li>
@@ -64,6 +72,8 @@ import { Icon } from '../core/icon';
     .voltar { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--ink); }
     .aviso, .apoio { margin: 0; font-size: 13px; color: var(--muted); }
     .foco { margin: 0; font-size: 14px; }
+    .sugestoes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .sugestao { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 16px; border: 1.5px solid var(--accent-soft-borda); background: var(--accent-soft); color: var(--ink); font: inherit; font-weight: 600; text-align: left; }
     .conversa { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
     .msg { align-self: flex-start; max-width: 88%; padding: 10px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); white-space: pre-wrap; }
     .msg--pessoa { align-self: flex-end; background: var(--accent-soft); border-color: var(--accent-soft-borda); }
@@ -89,6 +99,12 @@ export class Assistente {
     const id = this.exercicio();
     return id && this.ex.ready() ? this.ex.get(id) : undefined;
   });
+  /** Perguntas prontas para começar a conversa sem digitar; mudam quando há um exercício em foco. */
+  protected readonly sugestoes = computed(() =>
+    this.alvo()
+      ? ['Como executar corretamente?', 'Quais os erros mais comuns?', 'Como evitar lesão neste exercício?', 'Quantas séries e repetições fazer?']
+      : ['Como organizar a divisão dos treinos na semana?', 'Quanto descansar entre as séries?', 'Quando aumentar a carga?', 'Dor muscular depois do treino é normal?'],
+  );
   protected readonly nomeExercicio = computed(() => {
     const e = this.alvo();
     return e ? this.ex.nome(e) : '';
@@ -106,11 +122,16 @@ export class Assistente {
     this.nav.voltar('/');
   }
 
-  protected async enviar(evento: Event, campo: HTMLInputElement): Promise<void> {
+  protected enviar(evento: Event, campo: HTMLInputElement): void {
     evento.preventDefault();
     const pergunta = campo.value.trim();
     if (!pergunta || this.pensando()) return;
     campo.value = '';
+    void this.perguntarTexto(pergunta);
+  }
+
+  protected async perguntarTexto(pergunta: string): Promise<void> {
+    if (this.pensando()) return;
     this.erro.set('');
     const historico = this.mensagens();
     this.mensagens.set([...historico, { papel: 'pessoa', texto: pergunta }]);

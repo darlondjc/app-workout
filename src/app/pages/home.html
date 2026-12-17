@@ -157,6 +157,17 @@
     </article>
   }
 
+  @if (assistente.disponivel) {
+    <a class="assistente-card" routerLink="/assistente">
+      <span class="assistente-card__icone" aria-hidden="true"><app-icon name="comment" [size]="22" [stroke]="2.2" /></span>
+      <span class="assistente-card__texto">
+        <strong>Assistente de treino</strong>
+        <span>Tire dúvidas de técnica, descanso e prevenção de lesão.</span>
+      </span>
+      <app-icon name="chevron" [size]="18" [stroke]="2.6" />
+    </a>
+  }
+
   @if (plans.fichas().length > 0 || plans.historico().length > 0) {
     <section class="lista" aria-labelledby="titulo-conquistas">
       <div class="lista__topo">

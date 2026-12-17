@@ -404,3 +404,42 @@
     min-height: 48px;
   }
 }
+
+.assistente-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-soft-borda);
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.assistente-card:active {
+  opacity: 0.7;
+}
+.assistente-card__icone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--on-accent);
+  flex: none;
+}
+.assistente-card__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.assistente-card__texto strong {
+  font-size: 16px;
+  color: var(--ink);
+}

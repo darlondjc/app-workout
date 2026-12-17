@@ -2,6 +2,7 @@ import { Esqueleto } from '../core/esqueleto';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { AssistenteService } from '../core/assistente.service';
 import { TituloEmDuasLinhas } from '../core/ajuste-titulo';
 import { ConcluirTreino } from '../core/concluir-treino';
 import { Dialogo } from '../core/dialogo';
@@ -53,6 +54,11 @@ export class Workout {
   protected readonly resumo = signal<DadosResumo | null>(null);
   private readonly ex = inject(ExerciseService);
   /** Sem o arquivo de exercícios o treino não mostra nomes nem fotos: espera, ou avisa e deixa tentar de novo. */
+  /** Abre o assistente já com este exercício; o treino segue guardado e a pessoa volta por onde veio. */
+  protected perguntar(id: string): void {
+    void this.router.navigate(['/assistente'], { queryParams: { exercicio: id } });
+  }
+
   protected readonly exerciciosProntos = this.ex.ready;
   protected readonly exerciciosComErro = this.ex.error;
   protected carregarExercicios(): void {
@@ -62,6 +68,7 @@ export class Workout {
   private readonly social = inject(SocialService);
   private readonly peso = inject(PesoService);
   private readonly router = inject(Router);
+  protected readonly assistente = inject(AssistenteService);
   private readonly tela = inject(TelaLigada);
   protected readonly nav = inject(NavegacaoService);
 
