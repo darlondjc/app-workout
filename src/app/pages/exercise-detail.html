@@ -58,6 +58,10 @@
         <p class="apoio vazio">Faça esse exercício num treino e registre a carga. O gráfico da sua evolução aparece aqui.</p>
       }
     </div>
+
+    @if (assistente.disponivel) {
+      <button type="button" class="btn btn--claro" (click)="perguntar()">Tirar dúvida com o assistente</button>
+    }
   </section>
 
   @if (trocando()) {

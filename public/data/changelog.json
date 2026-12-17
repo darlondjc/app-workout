@@ -1,5 +1,14 @@
 [
   {
+    "versao": "1.43.0",
+    "data": "2026-12-17",
+    "titulo": "Assistente de treino (modo teste)",
+    "itens": [
+      "O assistente de treino tira dúvidas de técnica, execução, descanso e prevenção de lesão. Abra pelo card na Início, que já traz o treino de hoje, pelo botão “Dúvida” durante o treino ou pelo botão no detalhe do exercício. Ele conhece os exercícios, séries, repetições e cargas do treino em foco.",
+      "Ao abrir o chat, toque em uma pergunta sugerida para começar sem digitar. Por enquanto as respostas são de exemplo, para você testar o fluxo; o assistente ainda não usa IA e não substitui médico, fisioterapeuta ou profissional de educação física."
+    ]
+  },
+  {
     "versao": "1.42.0",
     "data": "2026-12-17",
     "titulo": "Menu animado e Início mais útil",

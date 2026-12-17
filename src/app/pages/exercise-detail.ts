@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { AssistenteService } from '../core/assistente.service';
 import { Dialogo } from '../core/dialogo';
 import { EvolucaoExercicio } from '../core/evolucao-exercicio';
 import { evolucaoDoExercicio } from '../core/evolucao';
@@ -31,6 +32,7 @@ export class ExerciseDetail {
   private readonly toast = inject(ToastService);
   private readonly nav = inject(NavegacaoService);
   private readonly router = inject(Router);
+  protected readonly assistente = inject(AssistenteService);
 
   /** Folha (de baixo para cima) com os equivalentes para a troca. */
   protected readonly trocando = signal(false);
@@ -171,6 +173,10 @@ export class ExerciseDetail {
     this.trocando.set(false);
     this.busca.set('');
     void this.router.navigate(['/exercicio', novoId], { queryParams: { ficha: f.id, ...(this.treino() ? { treino: this.treino() } : {}) }, replaceUrl: true });
+  }
+
+  protected perguntar(): void {
+    void this.router.navigate(['/assistente'], { queryParams: { exercicio: this.id() } });
   }
 
   protected voltar(): void {
