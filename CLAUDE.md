@@ -6,3 +6,4 @@
   - **MENOR** (1.38.0): funcionalidade nova ou mudança perceptível de tela ou de fluxo.
   - **CORREÇÃO** (1.37.1): só correção de bug ou ajuste pequeno, sem funcionalidade nova.
   - Havendo mais de um tipo, vale o maior, e os dígitos à direita voltam a zero.
+- **Mudanças visuais**: invoque a skill `frontend-design`, reaproveite os componentes e variáveis do app (`btn`, `btn--destaque`, `btn--claro`, chips, cards, `--ink`, `--accent`) e confira por screenshot em largura de celular antes de entregar.

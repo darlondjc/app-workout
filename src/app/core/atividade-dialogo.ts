@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, output, signal, viewChild } from '@angular/core';
 import { DISTANCIA_MAXIMA_KM, ESFORCOS, MINUTOS_MAXIMO, TIPOS_ATIVIDADE, lerNumero } from './atividade';
 import { Dialogo } from './dialogo';
 import { EnquadrarFoto } from './enquadrar-foto';
@@ -12,7 +12,7 @@ import { SocialService } from './social.service';
   imports: [Dialogo, FotoBotao, EnquadrarFoto],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-dialogo titulo="Adicionar atividade" subtitulo="Conta como o treino de hoje" (fechar)="cancelar.emit()">
+    <app-dialogo titulo="Adicionar atividade" [subtitulo]="subtitulo()" (fechar)="cancelar.emit()">
       <form class="form" (submit)="enviar($event)" novalidate>
         <fieldset class="opcoes">
           <legend class="rot">Qual foi a atividade? *</legend>
@@ -90,6 +90,7 @@ export class AtividadeDialogo {
   /** Atividade preenchida e a foto escolhida (já recortada), ou `null` sem foto. */
   readonly adicionar = output<{ atividade: AtividadeRegistro; foto: string | null }>();
   readonly cancelar = output<void>();
+  readonly subtitulo = input('Conta como o treino de hoje');
 
   protected readonly social = inject(SocialService);
   protected readonly tipos = TIPOS_ATIVIDADE;

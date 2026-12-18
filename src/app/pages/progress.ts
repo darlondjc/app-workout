@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { resumoAtividade } from '../core/atividade';
+import { AtividadeDialogo } from '../core/atividade-dialogo';
+import { MedalhasService } from '../core/medalhas.service';
 import { Dialogo } from '../core/dialogo';
 import { ExercicioDialogo } from '../core/exercicio-dialogo';
 import { ExerciseService } from '../core/exercise.service';
 import { Icon } from '../core/icon';
-import { RegistroPeso, Sessao } from '../core/models';
+import { AtividadeRegistro, RegistroPeso, Sessao } from '../core/models';
 import { PlanService } from '../core/plan.service';
 import { SessaoDetalhe } from '../core/sessao-detalhe';
 import { SessaoPropria } from '../core/sessao-propria';
@@ -31,7 +33,7 @@ function lerDispensadas(): string[] {
 
 @Component({
   selector: 'app-progress',
-  imports: [ExercicioDialogo, Icon, SessaoDetalhe, SessaoPropria, Dialogo, PesoGrafico, MedidasGrafico, MapaMuscular],
+  imports: [AtividadeDialogo, ExercicioDialogo, Icon, SessaoDetalhe, SessaoPropria, Dialogo, PesoGrafico, MedidasGrafico, MapaMuscular],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="pagina">
@@ -110,6 +112,11 @@ function lerDispensadas(): string[] {
         @if (selecionado(); as iso) {
           <div class="dia-detalhe" aria-live="polite">
             <h3 class="rot">{{ tituloDia(iso) }}</h3>
+            @if (editavel() && iso <= hojeISO) {
+              <button type="button" class="btn btn--tracejado incluir" aria-haspopup="dialog" (click)="incluindo.set('escolha')">
+                <app-icon name="plus" [size]="18" [stroke]="2.4" /> Incluir treino
+              </button>
+            }
             @for (s of sessoesDoDia(); track s.chave) {
               <div class="sessao">
                 <strong>{{ s.fichaNome || 'Treino' }}</strong>
@@ -118,8 +125,9 @@ function lerDispensadas(): string[] {
                   <button type="button" class="ver-treino" aria-haspopup="dialog" (click)="sessaoAberta.set(s.chave)">Ver treino</button>
                 }
               </div>
-            } @empty {
-              <p class="apoio">Sem treino neste dia.</p>
+            }
+            @if (!sessoesDoDia().length) {
+              <p class="apoio sem-treino">Sem treino neste dia.</p>
             }
           </div>
         }
@@ -133,6 +141,31 @@ function lerDispensadas(): string[] {
             <app-sessao-detalhe [sessao]="d.sessao" [kcal]="d.kcal" (verExercicio)="exercicioAberto.set($event)" />
           }
         </app-dialogo>
+      }
+
+      @if (incluindo() === 'escolha' && selecionado(); as iso) {
+        <app-dialogo titulo="Incluir treino" [subtitulo]="tituloDia(iso)" (fechar)="incluindo.set(null)">
+          <div class="escolhas">
+            <button type="button" class="opcao" (click)="incluindo.set('atividade')">
+              <span class="opcao__icone"><app-icon name="trend" [size]="22" [stroke]="2.2" /></span>
+              <span class="opcao__texto"><strong>Atividade avulsa</strong><span class="apoio">Corrida, futebol, natação…</span></span>
+              <app-icon name="chevron" [size]="18" [stroke]="2.4" />
+            </button>
+            @if (plans.fichas().length) {
+              <h3 class="rot escolhas__titulo">Treino de uma ficha</h3>
+              @for (f of plans.fichas(); track f.id) {
+                <button type="button" class="opcao" (click)="incluirFicha(f.id, iso)">
+                  <span class="opcao__icone"><app-icon name="clipboard" [size]="22" [stroke]="2.2" /></span>
+                  <span class="opcao__texto"><strong>{{ f.nome }}</strong><span class="apoio">{{ f.itens.length }} {{ f.itens.length === 1 ? 'exercício' : 'exercícios' }}</span></span>
+                  <app-icon name="chevron" [size]="18" [stroke]="2.4" />
+                </button>
+              }
+            }
+          </div>
+        </app-dialogo>
+      }
+      @if (incluindo() === 'atividade' && selecionado(); as iso) {
+        <app-atividade-dialogo [subtitulo]="tituloDia(iso)" (adicionar)="incluirAtividade($event, iso)" (cancelar)="incluindo.set(null)" />
       }
 
       @if (exercicioAberto(); as id) {
@@ -300,11 +333,21 @@ function lerDispensadas(): string[] {
     .resumo-sem dd { margin: 2px 0 0; font-size: 15px; font-weight: 700; color: var(--ink); }
     .recordes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
     .recordes li { display: flex; justify-content: space-between; gap: 12px; }
+    .dia-detalhe { position: relative; }
+    .sem-treino { margin: 0; }
+    .incluir { position: absolute; top: 8px; right: 0; min-height: 40px; padding: 0 14px; border-radius: 12px; font-size: 14px; gap: 6px; }
+    .escolhas { display: flex; flex-direction: column; gap: 8px; }
+    .escolhas__titulo { margin: 10px 0 0; }
+    .opcao { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 14px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; text-align: left; }
+    .opcao__icone { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--ink-bg); color: var(--accent); }
+    .opcao__texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .opcao__texto strong { overflow-wrap: anywhere; }
     button:disabled { cursor: default; }
   `,
 })
 export class Progress {
-  private readonly plans = inject(PlanService);
+  protected readonly plans = inject(PlanService);
+  private readonly medalhas = inject(MedalhasService);
   private readonly social = inject(SocialService);
   private readonly ex = inject(ExerciseService);
   private readonly peso = inject(PesoService);
@@ -348,6 +391,9 @@ export class Progress {
   /** Primeiro dia do mês exibido no calendário. */
   protected readonly mes = signal(new Date(this.hoje.getFullYear(), this.hoje.getMonth(), 1));
   protected readonly selecionado = signal<string | null>(dataISO(this.hoje));
+  protected readonly hojeISO = dataISO(this.hoje);
+  /** Etapa de "Incluir treino neste dia": escolher o que incluir, ou preencher uma atividade avulsa. */
+  protected readonly incluindo = signal<'escolha' | 'atividade' | null>(null);
   /** Treino do dia aberto no diálogo, para ver os exercícios e séries. */
   protected readonly sessaoAberta = signal<string | null>(null);
   /** Exercício cuja imagem está aberta por cima do detalhe do treino. */
@@ -527,6 +573,21 @@ export class Progress {
     const s = aberta && iso ? this.sessoesDoDia().find((x) => x.chave === aberta) : undefined;
     return s && iso ? { sessao: s.sessao, kcal: s.kcal, fichaNome: s.fichaNome, dia: this.tituloDia(iso) } : null;
   });
+
+  protected incluirFicha(fichaId: string, iso: string): void {
+    this.concluirInclusao(this.plans.registrarSessaoPassada(fichaId, iso), null);
+  }
+
+  protected incluirAtividade(d: { atividade: AtividadeRegistro; foto: string | null }, iso: string): void {
+    this.concluirInclusao(this.plans.registrarAtividade(d.atividade, d.foto !== null, iso), d.foto);
+  }
+
+  private concluirInclusao(id: string, foto: string | null): void {
+    if (!id) return;
+    this.medalhas.aposTreino(id);
+    if (foto) void this.social.salvarFoto(id, foto);
+    this.incluindo.set(null);
+  }
 
   protected mudarMeta(delta: number): void {
     const nova = Math.max(1, Math.min(7, this.resumo().metaSemanal + delta));

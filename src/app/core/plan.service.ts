@@ -667,12 +667,30 @@ export class PlanService {
    * Registra uma atividade fora da ficha. Ela vale como o treino do dia (fica no histórico, conta na semana
    * e nas medalhas), mas não avança o rodízio das fichas. Devolve o id da sessão.
    */
-  registrarAtividade(atividade: AtividadeRegistro, temFoto = false): string {
+  registrarAtividade(atividade: AtividadeRegistro, temFoto = false, data = dataLocal()): string {
     const id = crypto.randomUUID();
     this.historico.update((h) => [
       ...h,
-      { id, data: dataLocal(), fichaId: '', fichaNome: atividade.nome, atividade, concluidaEm: Date.now(), registros: [], ...(temFoto ? { temFoto: true } : {}) },
+      { id, data, fichaId: '', fichaNome: atividade.nome, atividade, concluidaEm: Date.now(), registros: [], ...(temFoto ? { temFoto: true } : {}) },
     ]);
+    return id;
+  }
+
+  /**
+   * Inclui no histórico um treino da ficha feito em outro dia (pelo calendário), com as séries da própria ficha como
+   * realizadas. Não mexe no treino em andamento nem nas cargas da ficha. Devolve o id da sessão, ou '' se a ficha não existe.
+   */
+  registrarSessaoPassada(fichaId: string, data: string): string {
+    const ficha = this.get(fichaId);
+    if (!ficha) return '';
+    const id = crypto.randomUUID();
+    const registros: RegistroExercicio[] = ficha.itens.map((i) => ({
+      exerciseId: i.exerciseId,
+      ...(i.unidade ? { unidade: i.unidade } : {}),
+      series: Array.from({ length: i.series }, () => ({ carga: i.carga, reps: i.reps })),
+    }));
+    this.historico.update((h) => [...h, { id, data, fichaId, fichaNome: ficha.nome, concluidaEm: Date.now(), registros }]);
+    this.recalcularProxima();
     return id;
   }
 
