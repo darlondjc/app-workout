@@ -1,5 +1,13 @@
 [
   {
+    "versao": "1.44.0",
+    "data": "2026-12-18",
+    "titulo": "Incluir treino pelo calendário",
+    "itens": [
+      "No calendário de Desempenho, ao tocar em um dia, o botão Incluir treino neste dia deixa você registrar uma atividade avulsa ou um treino de uma das suas fichas naquela data, inclusive em dias que já passaram."
+    ]
+  },
+  {
     "versao": "1.43.2",
     "data": "2026-12-17",
     "titulo": "Assistente: aviso de urgência em qualquer modo",

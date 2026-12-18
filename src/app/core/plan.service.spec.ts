@@ -634,6 +634,18 @@ describe('PlanService: atividade fora da ficha', () => {
     plans.registrarAtividade({ tipo: 'futebol', nome: 'Futebol', minutos: 60 });
     expect(plans.proxima()?.id).toBe(b.id);
   });
+
+  it('inclui atividade e treino da ficha em outro dia, sem mexer no treino de hoje', () => {
+    const [a] = plans.criarComItens([{ nome: 'A', itens: [item('supino', 60)] }]);
+    plans.registrarAtividade({ tipo: 'corrida', nome: 'Corrida', minutos: 30 }, false, '2026-01-05');
+    const id = plans.registrarSessaoPassada(a.id, '2026-01-06');
+    const h = plans.historico();
+    expect(h[0].data).toBe('2026-01-05');
+    expect(h[1]).toEqual(jasmine.objectContaining({ id, data: '2026-01-06', fichaId: a.id, fichaNome: 'A' }));
+    expect(h[1].registros?.[0].exerciseId).toBe('supino');
+    expect(plans.treinouHoje()).toBeFalse();
+    expect(plans.registrarSessaoPassada('inexistente', '2026-01-06')).toBe('');
+  });
 });
 
 describe('PlanService: notas', () => {
