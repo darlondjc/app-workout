@@ -76,7 +76,7 @@ describe('Settings', () => {
     abrir('medidas');
     expect(q('h1')?.textContent).toBe('Medidas');
     expect(q('app-peso-grafico')).not.toBeNull();
-    expect(q('app-medidas-registro')).not.toBeNull();
+    expect(q('app-medidas-grafico [aria-haspopup="dialog"]')).not.toBeNull();
     expect(q('app-progress')).toBeNull();
   });
 

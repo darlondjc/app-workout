@@ -1,5 +1,14 @@
 [
   {
+    "versao": "1.46.0",
+    "data": "2026-12-22",
+    "titulo": "Folhas de registro mais práticas",
+    "itens": [
+      "Bioimpedância e medidas agora têm um botão Registrar medidas no card, que abre o formulário e o histórico.",
+      "A folha de registro abre só na altura do formulário e cresce suavemente quando você abre o histórico."
+    ]
+  },
+  {
     "versao": "1.45.0",
     "data": "2026-12-22",
     "titulo": "Registro de peso em Medidas",

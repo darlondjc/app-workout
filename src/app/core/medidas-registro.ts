@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, output, signal } from '@angular/core';
 import { dataCurta } from './data-texto';
 import { Icon } from './icon';
+import { Sanfona } from './sanfona';
 import { ChaveMedida, MEDIDAS, ValoresMedidas, formatarMedida, lerMedida, ultimasMedidas } from './medidas';
 import { MedidasService } from './medidas.service';
 import { RegistroMedidas } from './models';
@@ -9,28 +10,13 @@ import { ToastService } from './toast.service';
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Medidas: bioimpedância e circunferência abdominal, registradas à parte do peso (cada campo é opcional). */
+/** Folha de registro aberta no card de medidas: bioimpedância e circunferência abdominal (cada campo é opcional), com o histórico. */
 @Component({
   selector: 'app-medidas-registro',
-  imports: [Icon],
+  imports: [Icon, Sanfona],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <article class="card bloco" aria-labelledby="t-medidas">
-      <h2 id="t-medidas" class="sub">Bioimpedância e medidas</h2>
-
-      @if (ultimas().length > 0) {
-        <dl class="atuais">
-          @for (u of ultimas(); track u.medida.chave) {
-            <div>
-              <dt>{{ u.medida.rotulo }}</dt>
-              <dd>{{ valor(u.valor, u.medida) }} <small>{{ u.medida.unidade }} · {{ dia(u.data) }}</small></dd>
-            </div>
-          }
-        </dl>
-      } @else {
-        <p class="apoio">Registre o resultado da bioimpedância ou a circunferência abdominal. Não precisa preencher tudo, nem junto com o peso.</p>
-      }
-
+    <div class="bloco">
       <form class="form" (submit)="salvar($event)" novalidate>
         @for (m of medidas; track m.chave) {
           <label class="campo">
@@ -52,8 +38,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
       }
 
       @if (servico.registros().length > 0) {
-        <details class="historico">
-          <summary>Histórico ({{ servico.registros().length }})</summary>
+        <app-sanfona class="historico" [titulo]="'Histórico (' + servico.registros().length + ')'">
           <ul>
             @for (r of recentes(); track r.data) {
               <li>
@@ -65,18 +50,12 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
               </li>
             }
           </ul>
-        </details>
+        </app-sanfona>
       }
-    </article>
+    </div>
   `,
   styles: `
-    .bloco { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .sub { margin: 0; font-size: 15px; color: var(--muted); font-weight: 500; }
-    .atuais { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin: 0; }
-    .atuais div { min-width: 0; }
-    .atuais dt { font-size: 12px; color: var(--muted); }
-    .atuais dd { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 20px; }
-    .atuais small { font-family: var(--font); font-weight: 500; color: var(--muted); font-size: 12px; }
+    .bloco { display: flex; flex-direction: column; gap: 12px; }
     .form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
     .form .btn, .campo--dia { grid-column: 1 / -1; }
     .campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -98,7 +77,6 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
     .data__texto { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .data input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; -webkit-appearance: none; appearance: none; }
     .erro { color: var(--perigo); }
-    .historico summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; font-size: 14px; cursor: pointer; }
     .historico ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
     .historico li { display: flex; align-items: center; gap: 12px; padding: 4px 0; border-top: 1px solid var(--soft); font-size: 14px; }
     .historico li span { flex: none; }
@@ -107,6 +85,8 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
   `,
 })
 export class MedidasRegistro {
+  /** Medidas salvas: quem abriu a folha a fecha. */
+  readonly salvo = output<void>();
   protected readonly servico = inject(MedidasService);
   private readonly toast = inject(ToastService);
 
@@ -167,6 +147,7 @@ export class MedidasRegistro {
     this.texto.set(this.vazios());
     this.erro.set('');
     this.toast.mostrar('Medidas registradas');
+    this.salvo.emit();
   }
 
   protected apagar(data: string): void {
@@ -179,8 +160,6 @@ export class MedidasRegistro {
       .map((m) => `${m.curto} ${formatarMedida(r[m.chave] as number, m)}`)
       .join(' · ');
   }
-
-  protected valor = formatarMedida;
 
   protected dia(iso: string): string {
     return dataCurta(iso);

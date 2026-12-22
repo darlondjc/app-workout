@@ -38,11 +38,11 @@
     }
   ],
   "appData": {
-    "versao": "1.45.0",
-    "titulo": "Registro de peso em Medidas",
+    "versao": "1.46.0",
+    "titulo": "Folhas de registro mais práticas",
     "novidades": [
-      "O registro do peso saiu do Perfil: agora, em Mais → Medidas, o botão Registrar peso no card de peso abre o formulário e o histórico.",
-      "As outras medidas do corpo também passaram para a página Medidas."
+      "Bioimpedância e medidas agora têm um botão Registrar medidas no card, que abre o formulário e o histórico.",
+      "A folha de registro abre só na altura do formulário e cresce suavemente quando você abre o histórico."
     ]
   }
 }

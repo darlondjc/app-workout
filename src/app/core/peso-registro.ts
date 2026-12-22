@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, output, signal } from '@angular/core';
 import { dataCurta, formatarKg } from './data-texto';
 import { Icon } from './icon';
+import { Sanfona } from './sanfona';
 import { PesoService } from './peso.service';
 import { PESO_MAXIMO, PESO_MINIMO, lerPeso } from './peso';
 import { dataISO } from './stats';
@@ -11,7 +12,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 /** Folha de registro aberta no card de peso: peso do dia (ou de um dia anterior) e histórico, com opção de apagar. */
 @Component({
   selector: 'app-peso-registro',
-  imports: [Icon],
+  imports: [Icon, Sanfona],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="bloco">
@@ -38,8 +39,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
       }
 
       @if (peso.registros().length > 0) {
-        <details class="historico">
-          <summary>Histórico ({{ peso.registros().length }})</summary>
+        <app-sanfona class="historico" [titulo]="'Histórico (' + peso.registros().length + ')'">
           <ul>
             @for (r of recentes(); track r.data) {
               <li>
@@ -54,7 +54,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
           @if (peso.registros().length > recentes().length) {
             <p class="apoio">Mostrando os {{ recentes().length }} mais recentes.</p>
           }
-        </details>
+        </app-sanfona>
       }
     </div>
   `,
@@ -82,7 +82,6 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
     .data:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
     .data input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; -webkit-appearance: none; appearance: none; }
     .erro { color: var(--perigo); }
-    .historico summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; font-size: 14px; cursor: pointer; }
     .historico ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
     .historico li { display: flex; align-items: center; gap: 12px; padding: 4px 0; border-top: 1px solid var(--soft); font-size: 14px; }
     .historico li span { flex: 1; }
