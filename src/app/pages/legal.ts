@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { NavegacaoService } from '../core/navegacao.service';
 
 const TEXTOS = {
   privacidade: {
@@ -22,14 +22,13 @@ const TEXTOS = {
   },
 } as const;
 
-/** Textos curtos de Privacidade e Termos, abertos pelo rodapé do login. */
+/** Textos curtos de Privacidade e Termos, abertos pelo rodapé do login e pelo Perfil. */
 @Component({
   selector: 'app-legal',
-  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="legal">
-      <a routerLink="/entrar" class="voltar">← Voltar</a>
+      <button type="button" class="voltar" (click)="nav.voltar('/entrar')">← Voltar</button>
       <h1>{{ texto().titulo }}</h1>
       @for (i of texto().itens; track i) {
         <p>{{ i }}</p>
@@ -51,6 +50,12 @@ const TEXTOS = {
       font-size: 26px;
     }
     .voltar {
+      align-self: flex-start;
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      cursor: pointer;
       color: var(--accent-ink);
       min-height: 44px;
       display: inline-flex;
@@ -59,6 +64,7 @@ const TEXTOS = {
   `,
 })
 export class Legal {
+  protected readonly nav = inject(NavegacaoService);
   readonly tipo = input.required<'privacidade' | 'termos'>();
   protected texto() {
     return TEXTOS[this.tipo()];

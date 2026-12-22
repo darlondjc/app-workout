@@ -2,10 +2,11 @@
   {
     "versao": "1.46.0",
     "data": "2026-12-22",
-    "titulo": "Folhas de registro mais práticas",
+    "titulo": "Folhas de registro e Perfil",
     "itens": [
       "Bioimpedância e medidas agora têm um botão Registrar medidas no card, que abre o formulário e o histórico.",
-      "A folha de registro abre só na altura do formulário e cresce suavemente quando você abre o histórico."
+      "A folha de registro abre só na altura do formulário e cresce suavemente quando você abre o histórico.",
+      "Compartilhar o gráfico de peso com amigos mais chegados saiu de Ajustes e agora fica no Perfil, junto com os links da Política de Privacidade e dos Termos de Uso."
     ]
   },
   {
