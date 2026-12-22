@@ -219,7 +219,7 @@
   color: #fff;
   font-size: 14px;
   font-weight: 500;
-  z-index: 20;
+  z-index: 70; /* acima dos diálogos e folhas, para o Desfazer continuar tocável */
 }
 
 /* Aviso com ação (Desfazer): o botão fica à direita do texto, com área de toque de 44px. */

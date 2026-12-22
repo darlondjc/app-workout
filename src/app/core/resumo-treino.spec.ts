@@ -40,7 +40,7 @@ describe('ResumoTreino', () => {
   it('sem estimativa, não mostra calorias; sem peso registrado, convida a registrar', () => {
     const el: HTMLElement = montar({ ...base, kcal: null, semPeso: true }).nativeElement;
     expect(el.textContent).not.toContain('Calorias');
-    expect(el.textContent).toContain('Registre seu peso no Perfil');
+    expect(el.textContent).toContain('Registre seu peso em Medidas');
   });
 
   it('lista as medalhas novas e usa o singular quando é uma só', () => {

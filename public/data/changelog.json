@@ -1,5 +1,14 @@
 [
   {
+    "versao": "1.45.0",
+    "data": "2026-12-22",
+    "titulo": "Registro de peso em Medidas",
+    "itens": [
+      "O registro do peso saiu do Perfil: agora, em Mais → Medidas, o botão Registrar peso no card de peso abre o formulário e o histórico.",
+      "As outras medidas do corpo também passaram para a página Medidas."
+    ]
+  },
+  {
     "versao": "1.44.0",
     "data": "2026-12-18",
     "titulo": "Incluir treino pelo calendário",

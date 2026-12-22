@@ -38,14 +38,11 @@
     }
   ],
   "appData": {
-    "versao": "1.42.0",
-    "titulo": "Menu animado e Início mais útil",
+    "versao": "1.45.0",
+    "titulo": "Registro de peso em Medidas",
     "novidades": [
-      "Na barra de baixo, a aba selecionada ganha uma pílula atrás do ícone, com uma animação curta ao trocar de aba. O botão Mais também fica marcado quando você está em Desempenho, Medidas ou Ajustes.",
-      "O menu Mais abre com animação e marca a página atual.",
-      "Na Início, os exercícios do treino de hoje agora deslizam sozinhos e você pode arrastar a faixa com o dedo.",
-      "As medalhas da Início viraram uma lista horizontal só com as conquistadas nos últimos 7 dias.",
-      "A seção Minhas fichas deu lugar a Em seguida, que mostra os próximos treinos da sua divisão."
+      "O registro do peso saiu do Perfil: agora, em Mais → Medidas, o botão Registrar peso no card de peso abre o formulário e o histórico.",
+      "As outras medidas do corpo também passaram para a página Medidas."
     ]
   }
 }

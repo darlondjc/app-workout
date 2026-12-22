@@ -63,6 +63,7 @@ describe('Settings', () => {
     expect(q('h1')?.textContent).toBe('Perfil');
     expect(q('#t-conta')).not.toBeNull();
     expect(q('.resumo')).toBeNull();
+    expect(q('app-peso-registro')).toBeNull();
   });
 
   it('Desempenho e Medidas são páginas próprias', () => {
@@ -75,6 +76,7 @@ describe('Settings', () => {
     abrir('medidas');
     expect(q('h1')?.textContent).toBe('Medidas');
     expect(q('app-peso-grafico')).not.toBeNull();
+    expect(q('app-medidas-registro')).not.toBeNull();
     expect(q('app-progress')).toBeNull();
   });
 
