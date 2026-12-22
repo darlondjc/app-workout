@@ -36,4 +36,23 @@ describe('PesoGrafico — peso e massa muscular', () => {
     TestBed.inject(MedidasService).registros.set([{ data: hoje, musculo: 62.5, em: 1 }]);
     expect(abas(montar([{ data: hoje, kg: 70 }], true)).length).toBe(0);
   });
+
+  it('o botão no card abre a folha de registro, que fecha ao salvar', () => {
+    const f = montar();
+    const el = f.nativeElement as HTMLElement;
+    el.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]')!.click();
+    f.detectChanges();
+    const campo = el.querySelector<HTMLInputElement>('app-dialogo input[type="text"]')!;
+    campo.value = '72,5';
+    campo.dispatchEvent(new Event('input'));
+    el.querySelector<HTMLButtonElement>('app-dialogo button[type="submit"]')!.click();
+    f.detectChanges();
+    expect(TestBed.inject(PesoService).atual()?.kg).toBe(72.5);
+    expect(el.querySelector('app-dialogo')).toBeNull();
+  });
+
+  it('nos dados de outra pessoa, não há botão de registrar', () => {
+    const el = montar([{ data: hoje, kg: 70 }], true).nativeElement as HTMLElement;
+    expect(el.querySelector('[aria-haspopup="dialog"]')).toBeNull();
+  });
 });

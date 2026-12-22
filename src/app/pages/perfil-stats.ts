@@ -6,18 +6,20 @@ import { MedalhasGaleria } from '../core/medalhas-galeria';
 import { MedalhasService } from '../core/medalhas.service';
 import { PlanService } from '../core/plan.service';
 import { MedidasGrafico } from '../core/medidas-grafico';
+import { MedidasRegistro } from '../core/medidas-registro';
 import { PesoGrafico } from '../core/peso-grafico';
 import { Progress } from './progress';
 
 /** As estatísticas da própria pessoa, nas páginas Desempenho (calendário, medalhas conquistadas e o resto) e Medidas (peso e medidas do corpo). */
 @Component({
   selector: 'app-perfil-stats',
-  imports: [Dialogo, MedalhasFaixa, MedalhasGaleria, MedidasGrafico, PesoGrafico, Progress],
+  imports: [Dialogo, MedalhasFaixa, MedalhasGaleria, MedidasGrafico, MedidasRegistro, PesoGrafico, Progress],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (secao() === 'medidas') {
       <div class="saude">
         <app-peso-grafico />
+        <app-medidas-registro />
         <app-medidas-grafico />
       </div>
     } @else {

@@ -9,7 +9,7 @@ import { ToastService } from './toast.service';
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Perfil: bioimpedância e circunferência abdominal, registradas à parte do peso (cada campo é opcional). */
+/** Medidas: bioimpedância e circunferência abdominal, registradas à parte do peso (cada campo é opcional). */
 @Component({
   selector: 'app-medidas-registro',
   imports: [Icon],

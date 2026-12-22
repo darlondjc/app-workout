@@ -59,7 +59,7 @@ export interface DadosResumo {
         }
       </dl>
       @if (dados().semPeso) {
-        <p class="apoio dica">Registre seu peso no Perfil para ver as calorias estimadas do treino.</p>
+        <p class="apoio dica">Registre seu peso em Medidas para ver as calorias estimadas do treino.</p>
       }
 
       @if (dados().medalhas.length > 0) {

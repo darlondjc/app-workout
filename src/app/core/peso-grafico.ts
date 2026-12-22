@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, Injector, computed, inject, input, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { Dialogo } from './dialogo';
+import { PesoRegistro } from './peso-registro';
 import { dataCurta, formatarKg } from './data-texto';
 import { RegistroPeso } from './models';
 import { MedidasService } from './medidas.service';
@@ -38,6 +39,7 @@ function escolherRotulos(xs: number[]): Set<number> {
 /** Evolução do peso corporal: linha com botões para ver a semana, o mês ou o ano. */
 @Component({
   selector: 'app-peso-grafico',
+  imports: [Dialogo, PesoRegistro],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="card" aria-labelledby="t-peso-graf">
@@ -112,15 +114,24 @@ function escolherRotulos(xs: number[]): Set<number> {
             <p class="apoio nota">Cada ponto é a média do mês.</p>
           }
         } @else {
-          <p class="apoio">Nenhum registro {{ nomePeriodo() }}.{{ somenteLeitura() || deslocamento() > 0 ? '' : ' Registre o peso em Perfil.' }}</p>
+          <p class="apoio">Nenhum registro {{ nomePeriodo() }}.{{ somenteLeitura() || deslocamento() > 0 ? '' : '' }}</p>
         }
       } @else if (somenteLeitura()) {
         <p class="apoio">Ainda não há registros de peso.</p>
       } @else {
-        <p class="apoio">Registre o seu peso em Perfil para acompanhar a evolução aqui.</p>
-        <button type="button" class="btn btn--claro" (click)="irParaAjustes()">Registrar peso</button>
+        <p class="apoio">Registre o seu peso para acompanhar a evolução aqui.</p>
+      }
+
+      @if (registros() === null && !somenteLeitura()) {
+        <button type="button" class="btn btn--escuro" aria-haspopup="dialog" (click)="registrando.set(true)">Registrar peso</button>
       }
     </article>
+
+    @if (registrando()) {
+      <app-dialogo titulo="Registrar peso" [folha]="true" (fechar)="registrando.set(false)">
+        <app-peso-registro (salvo)="registrando.set(false)" />
+      </app-dialogo>
+    }
   `,
   styles: `
     .card { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
@@ -173,8 +184,7 @@ export class PesoGrafico {
   protected readonly mostrandoMusculo = computed(() => this.temMusculo() && this.serie() === 'musculo');
   private readonly lista = computed(() => (this.mostrandoMusculo() ? this.musculo() : (this.registros() ?? this.peso.registros())));
   protected readonly atual = computed(() => this.lista().at(-1) ?? null);
-  /** O roteador só é pedido no clique: o gráfico também aparece em telas montadas sem rotas. */
-  private readonly injector = inject(Injector);
+  protected readonly registrando = signal(false);
   protected readonly periodos = PERIODOS;
   protected readonly periodo = signal<PeriodoPeso>('mes');
   protected readonly largura = LARGURA;
@@ -256,10 +266,6 @@ export class PesoGrafico {
 
   protected mover(passo: number): void {
     this.deslocamento.update((n) => Math.max(0, n + passo));
-  }
-
-  protected irParaAjustes(): void {
-    void this.injector.get(Router).navigateByUrl('/perfil');
   }
 
   protected nomePeriodo(): string {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, output, signal } from '@angular/core';
 import { dataCurta, formatarKg } from './data-texto';
 import { Icon } from './icon';
 import { PesoService } from './peso.service';
@@ -8,21 +8,13 @@ import { ToastService } from './toast.service';
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Perfil: registra o peso do dia (ou de um dia anterior) e mostra o histórico, com opção de apagar. */
+/** Folha de registro aberta no card de peso: peso do dia (ou de um dia anterior) e histórico, com opção de apagar. */
 @Component({
   selector: 'app-peso-registro',
   imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <article class="card bloco" aria-labelledby="t-peso">
-      <h2 id="t-peso" class="sub">Meu peso</h2>
-
-      @if (peso.atual(); as a) {
-        <p class="grande">{{ kg(a.kg) }} <small>kg · {{ dia(a.data) }}</small></p>
-      } @else {
-        <p class="apoio">Registre o seu peso para acompanhar a evolução em Social, na aba Estatísticas.</p>
-      }
-
+    <div class="bloco">
       <form class="form" (submit)="salvar($event)" novalidate>
         <label class="campo">
           <span class="apoio">Peso (kg)</span>
@@ -64,13 +56,10 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
           }
         </details>
       }
-    </article>
+    </div>
   `,
   styles: `
-    .bloco { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .sub { margin: 0; font-size: 15px; color: var(--muted); font-weight: 500; }
-    .grande { font-family: var(--font-display); font-size: 32px; font-weight: 700; line-height: 1; margin: 0; }
-    .grande small { font-family: var(--font); font-size: 14px; font-weight: 500; color: var(--muted); }
+    .bloco { display: flex; flex-direction: column; gap: 12px; }
     .form { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 10px; }
     .form .btn { grid-column: 1 / -1; }
     .data__texto { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -101,6 +90,8 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
   `,
 })
 export class PesoRegistro {
+  /** Peso salvo: quem abriu a folha a fecha. */
+  readonly salvo = output<void>();
   protected readonly peso = inject(PesoService);
   private readonly toast = inject(ToastService);
 
@@ -137,6 +128,7 @@ export class PesoRegistro {
     this.texto.set('');
     this.erro.set('');
     this.toast.mostrar(atualizou ? 'Peso atualizado' : 'Peso registrado');
+    this.salvo.emit();
   }
 
   protected apagar(data: string): void {

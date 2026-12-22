@@ -9,8 +9,6 @@ import { Dialogo } from '../core/dialogo';
 import { FotoBotao } from '../core/foto-botao';
 import { ContaLink } from '../core/conta-link';
 import { Icon } from '../core/icon';
-import { MedidasRegistro } from '../core/medidas-registro';
-import { PesoRegistro } from '../core/peso-registro';
 import { SocialService } from '../core/social.service';
 import { PALETAS, PreferenciaTema, TemaService } from '../core/tema.service';
 import { Carregando } from '../core/spinner';
@@ -21,7 +19,7 @@ type Aba = 'dados' | 'desempenho' | 'medidas' | 'ajustes';
 
 @Component({
   selector: 'app-settings',
-  imports: [ContaLink, Icon, Carregando, Avatar, Dialogo, FotoBotao, PesoRegistro, MedidasRegistro, BarraTopo, PerfilStats],
+  imports: [ContaLink, Icon, Carregando, Avatar, Dialogo, FotoBotao, BarraTopo, PerfilStats],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
@@ -88,9 +86,6 @@ type Aba = 'dados' | 'desempenho' | 'medidas' | 'ajustes';
           <button type="button" class="btn btn--escuro" (click)="nuvem.entrar()">Entrar com Google</button>
         }
       </article>
-
-      <app-peso-registro />
-      <app-medidas-registro />
 
         }
         @case ('desempenho') {
