@@ -8,7 +8,7 @@
   <main [class.com-conta]="mostrarConta()">
     <router-outlet />
     @if (mostrarConta()) {
-      <app-conta-link class="conta-canto" [class.conta-canto--foto]="naFoto()" [class.conta-canto--treino]="noTreino()" />
+      <app-conta-link class="conta-canto" [class.conta-canto--foto]="naFoto()" />
     }
   </main>
 

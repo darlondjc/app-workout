@@ -225,11 +225,7 @@ main.com-conta {
 .conta-canto--foto {
   top: 20px;
 }
-.conta-canto--treino {
-  top: 12px;
-}
-main.com-conta .page > header,
-main.com-conta .treino > header.topo {
+main.com-conta .page > header {
   padding-right: 56px;
 }
 main.com-conta .page:not(:has(header)) {
@@ -299,6 +295,17 @@ main.com-conta app-exercise-detail .trocar-btn {
   align-items: center;
   justify-content: center;
   gap: 8px;
+}
+
+/* O botão afunda ao toque: desce na hora e volta suave, para o toque rápido também ser percebido. */
+.btn {
+  transition: transform 0.18s ease-out, filter 0.18s ease-out;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px) scale(0.96);
+  filter: brightness(0.88);
+  transition-duration: 0s;
 }
 
 .btn--escuro {

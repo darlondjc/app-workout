@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { dataCurta } from './data-texto';
+import { Dialogo } from './dialogo';
+import { MedidasRegistro } from './medidas-registro';
 import { areaSuave, caminhoSuave } from './grafico-linha';
 import { ChaveMedida, MEDIDAS, PeriodoMedida, formatarMedida, serieDeMedida, ultimasMedidas } from './medidas';
 import { MedidasService } from './medidas.service';
@@ -17,19 +19,22 @@ const PERIODOS: { valor: PeriodoMedida; rotulo: string }[] = [
 /** Evolução da bioimpedância e da circunferência abdominal: uma medida por vez, com o valor em cada ponto. */
 @Component({
   selector: 'app-medidas-grafico',
+  imports: [Dialogo, MedidasRegistro],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (disponiveis().length > 0) {
-      <article class="card" aria-labelledby="t-med-graf">
-        <div class="topo">
-          <h2 id="t-med-graf" class="rot">Evolução das medidas</h2>
+    <article class="card" aria-labelledby="t-med-graf">
+      <div class="topo">
+        <h2 id="t-med-graf" class="rot">Bioimpedância e medidas</h2>
+        @if (disponiveis().length > 0) {
           <div class="periodos" role="radiogroup" aria-label="Período do gráfico">
             @for (p of periodos; track p.valor) {
               <button type="button" role="radio" [attr.aria-checked]="periodo() === p.valor" (click)="periodo.set(p.valor)">{{ p.rotulo }}</button>
             }
           </div>
-        </div>
+        }
+      </div>
 
+      @if (disponiveis().length > 0) {
         <div class="escolha" role="radiogroup" aria-label="Medida">
           @for (m of disponiveis(); track m.chave) {
             <button type="button" role="radio" [attr.aria-checked]="medida().chave === m.chave" (click)="escolhida.set(m.chave)">{{ m.curto }}</button>
@@ -72,7 +77,17 @@ const PERIODOS: { valor: PeriodoMedida; rotulo: string }[] = [
         } @else {
           <p class="apoio">Nenhum registro de {{ medida().curto.toLowerCase() }} neste período.</p>
         }
-      </article>
+      } @else {
+        <p class="apoio">Registre o resultado da bioimpedância ou a circunferência abdominal para acompanhar a evolução aqui.</p>
+      }
+
+      <button type="button" class="btn btn--escuro" aria-haspopup="dialog" (click)="registrando.set(true)">Registrar medidas</button>
+    </article>
+
+    @if (registrando()) {
+      <app-dialogo titulo="Registrar medidas" subtitulo="Preencha só o que tiver" [folha]="true" [justa]="true" (fechar)="registrando.set(false)">
+        <app-medidas-registro (salvo)="registrando.set(false)" />
+      </app-dialogo>
     }
   `,
   styles: `
@@ -103,6 +118,7 @@ const PERIODOS: { valor: PeriodoMedida; rotulo: string }[] = [
 })
 export class MedidasGrafico {
   private readonly servico = inject(MedidasService);
+  protected readonly registrando = signal(false);
   protected readonly periodos = PERIODOS;
   protected readonly periodo = signal<PeriodoMedida>('ano');
   protected readonly escolhida = signal<ChaveMedida | null>(null);

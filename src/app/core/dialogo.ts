@@ -16,7 +16,7 @@ const abertos: object[] = [];
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button type="button" class="fundo" tabindex="-1" aria-label="Fechar" (click)="fechar.emit()"></button>
-    <div #caixa class="caixa" [class.caixa--folha]="folha()" role="dialog" aria-modal="true" [attr.aria-labelledby]="idTitulo" (keydown.tab)="prenderFoco($event, false)" (keydown.shift.tab)="prenderFoco($event, true)">
+    <div #caixa class="caixa" [class.caixa--folha]="folha()" [class.caixa--justa]="justa()" role="dialog" aria-modal="true" [attr.aria-labelledby]="idTitulo" (keydown.tab)="prenderFoco($event, false)" (keydown.shift.tab)="prenderFoco($event, true)">
       <header class="topo">
         <div class="topo__txt">
           <h2 class="titulo" [id]="idTitulo">{{ titulo() }}</h2>
@@ -43,6 +43,7 @@ const abertos: object[] = [];
       height: 85dvh; max-height: 85dvh; border-radius: 24px 24px 0 0;
       animation: sobe 0.25s ease-out;
     }
+    .caixa--justa { height: auto; }
     @keyframes sobe { from { transform: translate(-50%, 100%); } }
     @media (prefers-reduced-motion: reduce) { .caixa--folha { animation: none; } }
     .topo { display: flex; align-items: flex-start; gap: 12px; padding: 18px 16px 12px 20px; border-bottom: 1px solid var(--soft); }
@@ -58,6 +59,8 @@ export class Dialogo {
   readonly subtitulo = input<string>('');
   /** Abre como folha de baixo para cima (85% da altura) em vez de janela centralizada. */
   readonly folha = input(false);
+  /** Na folha: só a altura do conteúdo (até 85% da tela). */
+  readonly justa = input(false);
   readonly fechar = output<void>();
 
   protected readonly idTitulo = `dialogo-titulo-${++contador}`;
@@ -81,7 +84,7 @@ export class Dialogo {
 
   /** Tab e Shift+Tab ficam dentro da janela. */
   protected prenderFoco(e: Event, voltando: boolean): void {
-    const focaveis = [...this.caixa().nativeElement.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')];
+    const focaveis = [...this.caixa().nativeElement.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter((el) => !el.closest('[inert]'));
     if (focaveis.length === 0) return;
     const primeiro = focaveis[0];
     const ultimo = focaveis[focaveis.length - 1];

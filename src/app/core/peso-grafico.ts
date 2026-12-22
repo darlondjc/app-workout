@@ -128,7 +128,7 @@ function escolherRotulos(xs: number[]): Set<number> {
     </article>
 
     @if (registrando()) {
-      <app-dialogo titulo="Registrar peso" [folha]="true" (fechar)="registrando.set(false)">
+      <app-dialogo titulo="Registrar peso" [folha]="true" [justa]="true" (fechar)="registrando.set(false)">
         <app-peso-registro (salvo)="registrando.set(false)" />
       </app-dialogo>
     }

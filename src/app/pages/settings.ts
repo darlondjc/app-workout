@@ -2,6 +2,7 @@ import { BarraTopo } from '../core/barra-topo';
 import { MESES_MAX, MESES_MIN } from '../core/ciclo';
 import { PlanService } from '../core/plan.service';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ChangelogService } from '../core/changelog.service';
 import { CloudService } from '../core/cloud.service';
 import { Avatar } from '../core/avatar';
@@ -19,7 +20,7 @@ type Aba = 'dados' | 'desempenho' | 'medidas' | 'ajustes';
 
 @Component({
   selector: 'app-settings',
-  imports: [ContaLink, Icon, Carregando, Avatar, Dialogo, FotoBotao, BarraTopo, PerfilStats],
+  imports: [RouterLink, ContaLink, Icon, Carregando, Avatar, Dialogo, FotoBotao, BarraTopo, PerfilStats],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
@@ -87,14 +88,6 @@ type Aba = 'dados' | 'desempenho' | 'medidas' | 'ajustes';
         }
       </article>
 
-        }
-        @case ('desempenho') {
-          <app-perfil-stats secao="desempenho" />
-        }
-        @case ('medidas') {
-          <app-perfil-stats secao="medidas" />
-        }
-        @case ('ajustes') {
       @if (social.eu(); as eu) {
         <article class="card bloco" aria-labelledby="t-priv">
           <h2 id="t-priv" class="sub">Amigos mais chegados</h2>
@@ -108,6 +101,19 @@ type Aba = 'dados' | 'desempenho' | 'medidas' | 'ajustes';
         </article>
       }
 
+      <nav class="legais" aria-label="Documentos">
+        <a routerLink="/privacidade">Política de Privacidade</a>
+        <a routerLink="/termos">Termos de Uso</a>
+      </nav>
+
+        }
+        @case ('desempenho') {
+          <app-perfil-stats secao="desempenho" />
+        }
+        @case ('medidas') {
+          <app-perfil-stats secao="medidas" />
+        }
+        @case ('ajustes') {
       <article class="card bloco" aria-labelledby="t-tema">
         <h2 id="t-tema" class="sub">Aparência</h2>
         <div class="temas" role="radiogroup" aria-label="Tema do app">
@@ -297,6 +303,8 @@ type Aba = 'dados' | 'desempenho' | 'medidas' | 'ajustes';
       flex-direction: column;
       gap: 16px;
     }
+    .legais { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 20px; }
+    .legais a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-ink); font-size: 14px; font-weight: 600; }
     .meses { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
     .meses__ctl { display: flex; align-items: center; gap: 10px; font-weight: 700; white-space: nowrap; }
     .meses__btn { width: 44px; height: 44px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 20px; font-weight: 700; }

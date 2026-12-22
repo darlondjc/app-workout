@@ -76,7 +76,7 @@ describe('Settings', () => {
     abrir('medidas');
     expect(q('h1')?.textContent).toBe('Medidas');
     expect(q('app-peso-grafico')).not.toBeNull();
-    expect(q('app-medidas-registro')).not.toBeNull();
+    expect(q('app-medidas-grafico [aria-haspopup="dialog"]')).not.toBeNull();
     expect(q('app-progress')).toBeNull();
   });
 
@@ -89,6 +89,16 @@ describe('Settings', () => {
     expect(q('#t-fichas')).not.toBeNull();
     expect(q('#t-versao')).not.toBeNull();
     expect(q('#t-conta')).toBeNull();
+  });
+
+  it('o compartilhamento do peso e os documentos ficam no Perfil', () => {
+    criar(true);
+    expect(q('[role="switch"]')?.getAttribute('aria-label')).toContain('Compartilhar o gráfico de peso');
+    expect(q('a[href="/privacidade"]')).not.toBeNull();
+    expect(q('a[href="/termos"]')).not.toBeNull();
+    abrir('ajustes');
+    expect(q('[role="switch"]')).toBeNull();
+    expect(q('a[href="/privacidade"]')).toBeNull();
   });
 
   it('mostra o ícone de sair no canto do Perfil só com a conta conectada', () => {

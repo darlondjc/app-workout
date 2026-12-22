@@ -48,6 +48,8 @@ export class App {
   );
 
   constructor() {
+    // O Safari do iPhone só aplica `:active` (o botão afundando) se a página escuta o toque.
+    document.addEventListener('touchstart', () => undefined, { passive: true });
     // Segurar um link, imagem ou botão abriria o menu do navegador ("abrir em nova aba"...); aqui é um app.
     document.addEventListener('contextmenu', (e) => {
       const alvo = e.target as Element | null;
@@ -117,10 +119,9 @@ export class App {
 
   protected readonly maisAtivo = computed(() => /^\/(desempenho|medidas|ajustes)([?#]|$)/.test(this.url()));
 
-  /** Avatar no canto de todas as telas, menos a Início (tem o seu) e o Perfil (ali fica o sair). */
-  protected readonly mostrarConta = computed(() => !!this.nuvem.usuario() && !this.deEntrada() && !/^\/(perfil)?([?#]|$)/.test(this.url()));
+  /** Avatar no canto de todas as telas, menos a Início (tem o seu), o Perfil (ali fica o sair) e o treino (tela de foco). */
+  protected readonly mostrarConta = computed(() => !!this.nuvem.usuario() && !this.deEntrada() && !/^\/(perfil)?([?#]|$)|^\/treino\//.test(this.url()));
   protected readonly naFoto = computed(() => this.url().startsWith('/exercicio'));
-  protected readonly noTreino = computed(() => this.url().startsWith('/treino/'));
 
   /** A barra de abas some nas telas de foco (detalhe do exercício e treino). */
   protected readonly mostrarAbas = computed(() => {
