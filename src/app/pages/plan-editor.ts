@@ -621,10 +621,6 @@ type BlocoDaTela = BlocoSolo | BlocoPar;
       align-items: center;
       justify-content: center;
       box-shadow: 0 6px 16px rgba(20, 23, 26, 0.28);
-      transition: transform 0.15s ease;
-    }
-    .fab:active {
-      transform: scale(0.94);
     }
     .acoes {
       display: flex;

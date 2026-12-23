@@ -23,6 +23,11 @@
             <p class="posicao">Exercício {{ indice() + 1 }} de {{ f.itens.length }}</p>
           }
         </div>
+        @if (assistente.disponivel && !par()) {
+          <button type="button" class="duvida" (click)="perguntar(it.exerciseId, f.id)" aria-label="Tirar dúvida sobre o exercício">
+            <app-icon name="comment" [size]="20" [stroke]="2.2" />
+          </button>
+        }
       </header>
 
       @if (confirmandoSaida()) {
@@ -212,11 +217,6 @@
               </button>
               @if (ultimasSeries().length > 0) {
                 <button type="button" class="ver" aria-haspopup="dialog" (click)="verUltimo.set(indice())">Último treino</button>
-              }
-              @if (assistente.disponivel) {
-                <button type="button" class="ver" (click)="perguntar(it.exerciseId, f.id)">
-                  <app-icon name="comment" [size]="14" [stroke]="2.4" /> Dúvida
-                </button>
               }
             </div>
           </div>
