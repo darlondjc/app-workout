@@ -1,5 +1,14 @@
 [
   {
+    "versao": "1.46.1",
+    "data": "2026-12-23",
+    "titulo": "Toque nos botões e Dúvida no topo do treino",
+    "itens": [
+      "Todos os botões do app agora afundam ao toque, incluindo os de mais e menos, os filtros, os ícones e os cartões que abrem outra tela.",
+      "No treino, o botão de dúvida sobre o exercício agora é um ícone no canto superior direito."
+    ]
+  },
+  {
     "versao": "1.46.0",
     "data": "2026-12-22",
     "titulo": "Folhas de registro e Perfil",

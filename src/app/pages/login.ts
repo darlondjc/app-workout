@@ -172,9 +172,6 @@ const LOGIN_POR_EMAIL = false;
       cursor: pointer;
       transition: transform 0.08s, background-color 0.15s, opacity 0.15s;
     }
-    .botao:active:not(:disabled) {
-      transform: scale(0.98);
-    }
     .botao:disabled {
       opacity: 0.55;
       cursor: default;

@@ -60,7 +60,8 @@
   background: transparent;
   color: #fff;
 }
-.sair {
+.sair,
+.duvida {
   flex: none;
   border: 0;
   color: inherit;
@@ -420,10 +421,6 @@ button.ver {
   .valor--grande {
     font-size: 28px;
   }
-}
-.stp__btn:active,
-.vbox__btn:active {
-  transform: scale(0.94);
 }
 .valor {
   width: 100%;

@@ -283,6 +283,22 @@ main.com-conta app-exercise-detail .trocar-btn {
   background: var(--bg);
 }
 
+/*
+ * Todo botão (e link com cara de botão) afunda ao toque: desce na hora e volta suave, para o toque rápido também
+ * ser percebido. Usa `scale` e `translate`, que somam com o `transform` que o elemento já tiver.
+ * Ficam de fora o fundo dos diálogos (`.fundo`) e a barra de abas, que tem o seu próprio efeito.
+ */
+:is(button:not(.fundo), summary, [role='button'], a:where(.btn, .btn-icone, .card, .caminho, .importar, .novo, .mais, .assistente-card, .semana-link, .conta, .barra-conta, .conjunto__compartilhar), app-conta-link a, #menu-mais a) {
+  transition: scale 0.18s ease-out, translate 0.18s ease-out, filter 0.18s ease-out;
+}
+
+:is(button:not(.fundo), summary, [role='button'], a:where(.btn, .btn-icone, .card, .caminho, .importar, .novo, .mais, .assistente-card, .semana-link, .conta, .barra-conta, .conjunto__compartilhar), app-conta-link a, #menu-mais a):active:not(:disabled, [aria-disabled='true']) {
+  scale: 0.96;
+  translate: 0 2px;
+  filter: brightness(0.88);
+  transition-duration: 0s;
+}
+
 /* Botões */
 .btn {
   min-height: 52px;
@@ -295,17 +311,6 @@ main.com-conta app-exercise-detail .trocar-btn {
   align-items: center;
   justify-content: center;
   gap: 8px;
-}
-
-/* O botão afunda ao toque: desce na hora e volta suave, para o toque rápido também ser percebido. */
-.btn {
-  transition: transform 0.18s ease-out, filter 0.18s ease-out;
-}
-
-.btn:active:not(:disabled) {
-  transform: translateY(2px) scale(0.96);
-  filter: brightness(0.88);
-  transition-duration: 0s;
 }
 
 .btn--escuro {

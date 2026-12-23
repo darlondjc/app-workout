@@ -189,7 +189,6 @@ import { Carregando } from '../core/spinner';
     .botoes { display: flex; gap: 8px; }
     .botoes .btn { flex: 1; min-height: 48px; }
     .gc { display: flex; flex-direction: column; gap: 14px; padding: 16px; color: inherit; text-decoration: none; border: 1px solid var(--soft); box-shadow: 0 1px 2px rgb(20 23 26 / 5%), 0 6px 16px -10px rgb(20 23 26 / 18%); }
-    .gc:active { transform: scale(0.99); }
     .gc__topo { display: flex; align-items: center; gap: 14px; }
     .gc__titulo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
     .gc__nome { font-family: var(--font-display); font-size: 18px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
