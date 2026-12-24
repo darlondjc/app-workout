@@ -8,6 +8,8 @@ export interface AcaoAviso {
 export interface Aviso {
   texto: string;
   acao?: AcaoAviso;
+  /** Ícone de informação antes do texto: avisos que explicam como usar. */
+  info?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -20,6 +22,12 @@ export class ToastService {
     clearTimeout(this.timer);
     this.aviso.set(acao ? { texto, acao } : { texto });
     this.timer = setTimeout(() => this.aviso.set(null), acao ? 6000 : 2600);
+  }
+
+  /** Aviso que explica um gesto ou uma regra, com o ícone de informação. */
+  informar(texto: string): void {
+    this.mostrar(texto);
+    this.aviso.set({ texto, info: true });
   }
 
   /** Executa a ação do aviso e o fecha. */

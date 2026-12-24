@@ -36,7 +36,7 @@ describe('Segurar', () => {
 
   it('toque curto não age e explica o gesto', () => {
     const { alvo, ponteiro, clique } = montar();
-    const aviso = spyOn(TestBed.inject(ToastService), 'mostrar');
+    const aviso = spyOn(TestBed.inject(ToastService), 'informar');
     ponteiro('pointerdown');
     jasmine.clock().tick(100);
     ponteiro('pointerup');

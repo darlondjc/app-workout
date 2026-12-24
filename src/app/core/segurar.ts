@@ -60,7 +60,7 @@ export class Segurar implements OnDestroy {
   protected soltou(): void {
     if (!this.timer) return;
     this.cancelar();
-    this.toast.mostrar('Segure o botão para confirmar');
+    this.toast.informar('Segure o botão para confirmar');
   }
 
   protected cancelar(): void {

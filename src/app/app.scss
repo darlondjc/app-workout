@@ -222,6 +222,19 @@
   z-index: 70; /* acima dos diálogos e folhas, para o Desfazer continuar tocável */
 }
 
+/* Aviso que explica um gesto: ícone de informação ao lado do texto. */
+.aviso--info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+
+  app-icon {
+    flex: none;
+    color: var(--accent);
+  }
+}
+
 /* Aviso com ação (Desfazer): o botão fica à direita do texto, com área de toque de 44px. */
 .aviso--acao {
   display: flex;

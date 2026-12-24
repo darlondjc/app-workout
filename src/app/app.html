@@ -64,7 +64,10 @@
   }
 
   @if (toast.aviso(); as a) {
-    <div class="aviso" [class.aviso--acao]="!!a.acao" [class.aviso--acima]="update.mostrarBotao() && mostrarAviso()" role="status">
+    <div class="aviso" [class.aviso--acao]="!!a.acao" [class.aviso--info]="a.info" [class.aviso--acima]="update.mostrarBotao() && mostrarAviso()" role="status">
+      @if (a.info) {
+        <app-icon name="info" [size]="20" [stroke]="2.2" />
+      }
       <span>{{ a.texto }}</span>
       @if (a.acao; as acao) {
         <button type="button" class="aviso__acao" (click)="toast.agir()">{{ acao.rotulo }}</button>

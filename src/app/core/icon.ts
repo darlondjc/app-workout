@@ -43,7 +43,8 @@ export type IconName =
   | 'clock'
   | 'history'
   | 'trend'
-  | 'skip';
+  | 'skip'
+  | 'info';
 
 @Component({
   selector: 'app-icon',
@@ -73,6 +74,10 @@ export type IconName =
         }
         @case ('heart') {
           <path d="M12 20s-7.5-4.6-7.5-10.2a4.3 4.3 0 0 1 7.5-2.8 4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z" />
+        }
+        @case ('info') {
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5M12 8h.01" />
         }
         @case ('comment') {
           <path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" />

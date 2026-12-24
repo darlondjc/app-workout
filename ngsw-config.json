@@ -41,7 +41,8 @@
     "versao": "1.47.1",
     "titulo": "Aviso enquanto segura o botão",
     "novidades": [
-      "No treino, enquanto você segura um botão, o texto muda para Concluindo, Avançando, Finalizando ou Marcando."
+      "No treino, enquanto você segura um botão, o texto muda para Concluindo, Avançando, Finalizando ou Marcando.",
+      "O aviso para segurar o botão agora tem um ícone de informação."
     ]
   }
 }
