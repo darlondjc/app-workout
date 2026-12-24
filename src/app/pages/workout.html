@@ -260,7 +260,7 @@
           <section class="foco" aria-label="Série em foco">
             <div class="foco__topo">
               <span class="foco__rotulo">Série {{ s.n }} de {{ series().length }}</span>
-              <button type="button" class="todos__botao todos__botao--mini" (click)="marcarTodos()">
+              <button type="button" class="todos__botao todos__botao--mini" [appSegurar]="feitas() !== series().length" (segurado)="marcarTodos()">
                 <app-icon name="check" [size]="14" [stroke]="3" />
                 {{ feitas() === series().length ? 'Desmarcar todos' : 'Marcar todos' }}
               </button>
