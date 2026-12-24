@@ -38,11 +38,11 @@
     }
   ],
   "appData": {
-    "versao": "1.46.1",
-    "titulo": "Toque nos botões e Dúvida no topo do treino",
+    "versao": "1.47.0",
+    "titulo": "Treino protegido contra toque acidental",
     "novidades": [
-      "Todos os botões do app agora afundam ao toque, incluindo os de mais e menos, os filtros, os ícones e os cartões que abrem outra tela.",
-      "No treino, o botão de dúvida sobre o exercício agora é um ícone no canto superior direito."
+      "No treino, para concluir uma série ou rodada, ir ao próximo exercício ou finalizar, agora é preciso segurar o botão por um instante. Um toque curto só mostra o aviso.",
+      "As séries seguintes ficam travadas até você concluir a anterior."
     ]
   }
 }

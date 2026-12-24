@@ -272,6 +272,10 @@ button.ver {
   font: inherit;
   font-variant-numeric: tabular-nums;
 }
+.celula:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
 .celula small {
   display: flex;
   align-items: center;

@@ -2,6 +2,7 @@ import { Esqueleto } from '../core/esqueleto';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { Segurar } from '../core/segurar';
 import { AssistenteService } from '../core/assistente.service';
 import { TituloEmDuasLinhas } from '../core/ajuste-titulo';
 import { ConcluirTreino } from '../core/concluir-treino';
@@ -39,7 +40,7 @@ function lerPreferencia(): boolean {
 
 @Component({
   selector: 'app-workout',
-  imports: [NgTemplateOutlet, RouterLink, Icon, Esqueleto, ExerciseImage, ConcluirTreino, Dialogo, ResumoTreino, TituloEmDuasLinhas],
+  imports: [Segurar, NgTemplateOutlet, RouterLink, Icon, Esqueleto, ExerciseImage, ConcluirTreino, Dialogo, ResumoTreino, TituloEmDuasLinhas],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:click)': 'fecharMenuMembro()', '(document:keydown.escape)': 'aoApertarEsc()' },
   templateUrl: './workout.html',
@@ -205,7 +206,7 @@ export class Workout {
   });
 
   /** Uma célula por série (ou rodada) na faixa: valores, estado e se a linha acabou de ser preenchida sozinha. */
-  protected readonly faixa = computed(() => {
+  private readonly celulas = computed(() => {
     const p = this.par();
     const kg = (v: number) => v.toLocaleString('pt-BR');
     const pisca = (n: number) => {
@@ -223,6 +224,13 @@ export class Workout {
     }
     const min = this.item()?.unidade === 'min';
     return this.series().map((s) => ({ k: s.n - 1, n: s.n, feita: s.feita, texto: min ? `${s.reps} min` : `${s.reps}×${kg(s.carga)}`, pisca: pisca(s.n) }));
+  });
+
+  /** A faixa de séries (ou rodadas): só se toca nas feitas e na próxima pendente, para não pular a ordem sem querer. */
+  protected readonly faixa = computed(() => {
+    const celulas = this.celulas();
+    const proxima = celulas.findIndex((c) => !c.feita);
+    return celulas.map((c, i) => ({ ...c, travada: !c.feita && i > proxima }));
   });
 
   /** Quanto de cada bloco já foi feito (0 a 100), para a barra segmentada do topo. */

@@ -218,7 +218,16 @@ describe('Workout — marcar séries em bloco', () => {
       expect(valores()[0]).toBe('0×20');
     });
 
+    it('as séries depois da próxima pendente ficam travadas', () => {
+      expect(celulas().map((c) => c.disabled)).toEqual([false, true, true]);
+      marcar(0);
+      expect(celulas().map((c) => c.disabled)).toEqual([false, false, true]);
+    });
+
     it('escolher uma série na faixa traz os valores dela para edição', () => {
+      marcar(0);
+      marcar(1);
+      clicar(celulas()[0]);
       clicar(celulas()[2]);
       expect(el().querySelector('.foco__rotulo')!.textContent).toContain('Série 3 de 3');
       expect(celulas()[2].classList.contains('celula--agora')).toBeTrue();
@@ -478,8 +487,8 @@ describe('Workout — marcar séries em bloco', () => {
     });
 
     it('séries já feitas não são alteradas e não piscam', () => {
-      marcar(1);
-      digitar(0, 1, '40');
+      marcar(0);
+      digitar(1, 1, '40');
       expect(piscando()).toEqual([false, false, true]);
     });
 
@@ -489,6 +498,8 @@ describe('Workout — marcar séries em bloco', () => {
     });
 
     it('editar a última série não faz nada piscar', () => {
+      marcar(0);
+      marcar(1);
       digitar(2, 1, '50');
       expect(piscando()).toEqual([false, false, false]);
     });
@@ -830,10 +841,10 @@ describe('Workout — exercícios conjugados', () => {
   it('com séries diferentes, a rodada extra tem só o exercício que tem mais séries', () => {
     abrir([item('rosca', { par: 'p', series: 4 }), item('triceps', { par: 'p', series: 3 })]);
     expect(celulas().length).toBe(4);
-    clicar(celulas()[3]);
+    for (let k = 0; k < 3; k++) concluir();
     expect(el().querySelector('.sem-par')!.textContent).toContain('sem par nesta rodada');
     expect(el().querySelectorAll('.foco input').length).toBe(2);
-    for (let k = 0; k < 4; k++) concluir();
+    concluir();
     expect(feitas(0)).toEqual([true, true, true, true]);
     expect(feitas(1)).toEqual([true, true, true]);
     expect(tempo()).toBe('00:00');
@@ -871,7 +882,8 @@ describe('Workout — exercícios conjugados', () => {
     clicar(botao('Série extra'));
     expect(el().querySelector('.menu')).toBeNull();
     expect(celulas().length).toBe(4);
-    clicar(celulas()[3]);
+    expect(celulas()[3].disabled).toBeTrue();
+    for (let k = 0; k < 3; k++) concluir();
     expect(el().querySelector('.sem-par')).not.toBeNull();
     clicar(el().querySelectorAll('[data-menu]')[1]);
     clicar(botao('Tirar série'));
