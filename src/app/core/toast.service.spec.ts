@@ -11,7 +11,7 @@ describe('ToastService', () => {
 
   it('o aviso simples some sozinho', fakeAsync(() => {
     toast.mostrar('Ficha salva');
-    expect(toast.aviso()).toEqual({ texto: 'Ficha salva' });
+    expect(toast.aviso()).toEqual({ texto: 'Ficha salva', tipo: 'ok' });
     tick(2600);
     expect(toast.aviso()).toBeNull();
   }));

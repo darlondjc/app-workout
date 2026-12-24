@@ -541,7 +541,7 @@ export class Workout {
   protected pausar(): void {
     this.pausado = true;
     this.confirmandoSaida.set(false);
-    this.toast.mostrar('Treino pausado. Continue quando quiser.');
+    this.toast.informar('Treino pausado. Continue quando quiser.');
     this.nav.voltar('/');
   }
 

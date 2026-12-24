@@ -207,6 +207,10 @@
 }
 
 .aviso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
   position: fixed;
   left: 50%;
   bottom: calc(100px + env(safe-area-inset-bottom));
@@ -222,25 +226,18 @@
   z-index: 70; /* acima dos diálogos e folhas, para o Desfazer continuar tocável */
 }
 
-/* Aviso que explica um gesto: ícone de informação ao lado do texto. */
-.aviso--info {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: max-content;
+/* O ícone diz o tipo: confirmação e informação na cor de destaque, erro em vermelho claro (o fundo é sempre escuro). */
+.aviso app-icon {
+  flex: none;
+  color: var(--accent);
+}
 
-  app-icon {
-    flex: none;
-    color: var(--accent);
-  }
+.aviso--erro app-icon {
+  color: #ff8a80;
 }
 
 /* Aviso com ação (Desfazer): o botão fica à direita do texto, com área de toque de 44px. */
 .aviso--acao {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: max-content;
   padding: 4px 6px 4px 18px;
 }
 

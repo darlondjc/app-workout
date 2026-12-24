@@ -81,7 +81,7 @@ export class App {
     effect(() => {
       const online = this.nuvem.online();
       untracked(() => {
-        if (online && estavaOffline) this.toast.mostrar('Conexão de volta. Sincronizando seus dados…');
+        if (online && estavaOffline) this.toast.informar('Conexão de volta. Sincronizando seus dados…');
         estavaOffline = !online;
       });
     });

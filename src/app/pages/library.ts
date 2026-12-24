@@ -289,6 +289,7 @@ export class Library {
 
   protected adicionar(e: Exercise): void {
     const { ficha, jaEstava } = this.plans.adicionar(e.id);
-    this.toast.mostrar(jaEstava ? `Já está em “${ficha.nome}”` : `Adicionado a “${ficha.nome}”`);
+    if (jaEstava) this.toast.informar(`Já está em “${ficha.nome}”`);
+    else this.toast.mostrar(`Adicionado a “${ficha.nome}”`);
   }
 }

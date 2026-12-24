@@ -768,7 +768,7 @@ export class PlanEditor {
     const b = this.blocoDaFicha();
     if (!b) return;
     if (!fim || fim <= this.plans.hoje()) {
-      if (fim) this.toast.mostrar('Escolha uma data a partir de amanhã');
+      if (fim) this.toast.recusar('Escolha uma data a partir de amanhã');
       campo.value = b.fim ?? '';
       return;
     }

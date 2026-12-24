@@ -1,5 +1,13 @@
 [
   {
+    "versao": "1.47.2",
+    "data": "2026-12-24",
+    "titulo": "Ícones nos avisos",
+    "itens": [
+      "Os avisos agora mostram um ícone conforme o tipo: confirmação, informação ou erro."
+    ]
+  },
+  {
     "versao": "1.47.1",
     "data": "2026-12-24",
     "titulo": "Aviso enquanto segura o botão",

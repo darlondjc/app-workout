@@ -185,6 +185,7 @@ export class ExerciseDetail {
 
   protected adicionar(): void {
     const { ficha, jaEstava } = this.plans.adicionar(this.id());
-    this.toast.mostrar(jaEstava ? `Já está em “${ficha.nome}”` : `Adicionado a “${ficha.nome}”`);
+    if (jaEstava) this.toast.informar(`Já está em “${ficha.nome}”`);
+    else this.toast.mostrar(`Adicionado a “${ficha.nome}”`);
   }
 }
