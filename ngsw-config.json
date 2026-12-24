@@ -38,11 +38,10 @@
     }
   ],
   "appData": {
-    "versao": "1.47.1",
-    "titulo": "Aviso enquanto segura o botão",
+    "versao": "1.47.2",
+    "titulo": "Ícones nos avisos",
     "novidades": [
-      "No treino, enquanto você segura um botão, o texto muda para Concluindo, Avançando, Finalizando ou Marcando.",
-      "O aviso para segurar o botão agora tem um ícone de informação."
+      "Os avisos agora mostram um ícone conforme o tipo: confirmação, informação ou erro."
     ]
   }
 }

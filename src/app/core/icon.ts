@@ -44,7 +44,8 @@ export type IconName =
   | 'history'
   | 'trend'
   | 'skip'
-  | 'info';
+  | 'info'
+  | 'ban';
 
 @Component({
   selector: 'app-icon',
@@ -78,6 +79,10 @@ export type IconName =
         @case ('info') {
           <circle cx="12" cy="12" r="9" />
           <path d="M12 11v5M12 8h.01" />
+        }
+        @case ('ban') {
+          <circle cx="12" cy="12" r="9" />
+          <path d="M5.6 5.6l12.8 12.8" />
         }
         @case ('comment') {
           <path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" />

@@ -391,7 +391,7 @@ export class Plans {
     const campo = evento.target as HTMLInputElement;
     const fim = campo.value;
     if (!fim || fim <= this.plans.hoje()) {
-      if (fim) this.toast.mostrar('Escolha uma data a partir de amanhã');
+      if (fim) this.toast.recusar('Escolha uma data a partir de amanhã');
       campo.value = b.fim ?? '';
       return;
     }
