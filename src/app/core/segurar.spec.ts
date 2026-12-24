@@ -36,7 +36,7 @@ describe('Segurar', () => {
 
   it('toque curto não age e explica o gesto', () => {
     const { alvo, ponteiro, clique } = montar();
-    const aviso = spyOn(TestBed.inject(ToastService), 'mostrar');
+    const aviso = spyOn(TestBed.inject(ToastService), 'informar');
     ponteiro('pointerdown');
     jasmine.clock().tick(100);
     ponteiro('pointerup');
@@ -44,6 +44,16 @@ describe('Segurar', () => {
     jasmine.clock().tick(TEMPO_SEGURAR);
     expect(alvo.vezes).toBe(0);
     expect(aviso).toHaveBeenCalled();
+  });
+
+  it('enquanto segura, leva o rótulo de andamento', () => {
+    const { f, b, ponteiro } = montar();
+    ponteiro('pointerdown');
+    f.detectChanges();
+    expect(b.classList).toContain('segurando');
+    expect(b.getAttribute('data-segurando')).toBe('Confirmando…');
+    ponteiro('pointercancel');
+    expect(b.classList).not.toContain('segurando');
   });
 
   it('arrastar o dedo cancela', () => {

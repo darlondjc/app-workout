@@ -337,6 +337,27 @@ main.com-conta app-exercise-detail .trocar-btn {
   transition: transform 0.5s linear;
 }
 
+/* O rótulo de quem está sendo segurado cobre o conteúdo, que só fica invisível: o botão não muda de tamanho sob o dedo. */
+.segurando[data-segurando] {
+  -webkit-text-fill-color: transparent;
+}
+
+.segurando[data-segurando] * {
+  visibility: hidden;
+}
+
+.segurando[data-segurando]::after {
+  content: attr(data-segurando);
+  font-weight: 700;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  -webkit-text-fill-color: currentColor;
+}
+
 .btn--escuro {
   background: var(--ink-bg);
   color: #fff;
