@@ -1,5 +1,14 @@
 [
   {
+    "versao": "1.47.0",
+    "data": "2026-12-24",
+    "titulo": "Treino protegido contra toque acidental",
+    "itens": [
+      "No treino, para concluir uma série ou rodada, marcar todas de uma vez, ir ao próximo exercício ou finalizar, agora é preciso segurar o botão por um instante. Um toque curto só mostra o aviso.",
+      "As séries seguintes ficam travadas até você concluir a anterior."
+    ]
+  },
+  {
     "versao": "1.46.1",
     "data": "2026-12-23",
     "titulo": "Toque nos botões e Dúvida no topo do treino",

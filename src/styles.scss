@@ -313,6 +313,30 @@ main.com-conta app-exercise-detail .trocar-btn {
   gap: 8px;
 }
 
+/* Botão de segurar (core/segurar.ts): preenche enquanto o dedo está nele. */
+.segurar {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: manipulation;
+}
+
+.segurar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: currentColor;
+  opacity: 0.22;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.segurando::before {
+  transform: scaleX(1);
+  transition: transform 0.5s linear;
+}
+
 .btn--escuro {
   background: var(--ink-bg);
   color: #fff;

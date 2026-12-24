@@ -141,7 +141,7 @@
 
         <div class="faixa" role="group" aria-label="Rodadas">
           @for (c of faixa(); track c.k) {
-            <button type="button" class="celula" [class.celula--feita]="c.feita" [class.celula--agora]="c.k === foco()" [class.pisca-a]="c.pisca.a" [class.pisca-b]="c.pisca.b" [attr.aria-label]="'Rodada ' + c.n" (click)="escolher(c.k)">
+            <button type="button" class="celula" [class.celula--feita]="c.feita" [class.celula--agora]="c.k === foco()" [class.pisca-a]="c.pisca.a" [class.pisca-b]="c.pisca.b" [attr.aria-label]="'Rodada ' + c.n" [disabled]="c.travada" (click)="escolher(c.k)">
               <small>@if (c.feita) {<app-icon name="check" [size]="12" [stroke]="3.4" />}R{{ c.n }}</small>
               <b>{{ c.texto }}</b>
             </button>
@@ -184,7 +184,7 @@
                 }
               </div>
             }
-            <button type="button" class="btn foco__ok" [class.btn--destaque]="!r.feita" [class.btn--claro-escuro]="r.feita" (click)="alternarRodada(r.k)">
+            <button type="button" class="btn foco__ok" [class.btn--destaque]="!r.feita" [class.btn--claro-escuro]="r.feita" [appSegurar]="!r.feita" (segurado)="alternarRodada(r.k)">
               @if (r.feita) {
                 Desmarcar rodada {{ r.n }}
               } @else {
@@ -242,7 +242,7 @@
 
         <div class="faixa" role="group" aria-label="Séries">
           @for (c of faixa(); track c.k) {
-            <button type="button" class="celula" [class.celula--feita]="c.feita" [class.celula--agora]="c.k === foco()" [class.pisca-a]="c.pisca.a" [class.pisca-b]="c.pisca.b" [attr.aria-label]="'Série ' + c.n" (click)="escolher(c.k)">
+            <button type="button" class="celula" [class.celula--feita]="c.feita" [class.celula--agora]="c.k === foco()" [class.pisca-a]="c.pisca.a" [class.pisca-b]="c.pisca.b" [attr.aria-label]="'Série ' + c.n" [disabled]="c.travada" (click)="escolher(c.k)">
               <small>@if (c.feita) {<app-icon name="check" [size]="12" [stroke]="3.4" />}S{{ c.n }}</small>
               <b>{{ c.texto }}</b>
             </button>
@@ -260,7 +260,7 @@
           <section class="foco" aria-label="Série em foco">
             <div class="foco__topo">
               <span class="foco__rotulo">Série {{ s.n }} de {{ series().length }}</span>
-              <button type="button" class="todos__botao todos__botao--mini" (click)="marcarTodos()">
+              <button type="button" class="todos__botao todos__botao--mini" [appSegurar]="feitas() !== series().length" (segurado)="marcarTodos()">
                 <app-icon name="check" [size]="14" [stroke]="3" />
                 {{ feitas() === series().length ? 'Desmarcar todos' : 'Marcar todos' }}
               </button>
@@ -287,7 +287,7 @@
                 <span class="stp__dica">{{ dica(indice(), s.n - 1, 'carga') ? 'Última vez: ' + dica(indice(), s.n - 1, 'carga') : ' ' }}</span>
               </div>
             </div>
-            <button type="button" class="btn foco__ok" [class.btn--destaque]="!s.feita" [class.btn--claro-escuro]="s.feita" (click)="alternar(s.n - 1)">
+            <button type="button" class="btn foco__ok" [class.btn--destaque]="!s.feita" [class.btn--claro-escuro]="s.feita" [appSegurar]="!s.feita" (segurado)="alternar(s.n - 1)">
               @if (s.feita) {
                 Desmarcar série {{ s.n }}
               } @else {
@@ -358,7 +358,7 @@
             <app-icon name="back" [size]="22" [stroke]="2.6" />
           </button>
         }
-        <button type="button" class="proximo" [class.proximo--fim]="ultimo()" [class.proximo--pronto]="!ultimo() && foco() < 0" (click)="proximo()">
+        <button type="button" class="proximo" [class.proximo--fim]="ultimo()" [class.proximo--pronto]="!ultimo() && foco() < 0" appSegurar (segurado)="proximo()">
           @if (ultimo()) {
             Finalizar treino
             <app-icon name="check" [size]="20" [stroke]="3" />
