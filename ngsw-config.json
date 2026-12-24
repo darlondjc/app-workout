@@ -38,11 +38,10 @@
     }
   ],
   "appData": {
-    "versao": "1.47.0",
-    "titulo": "Treino protegido contra toque acidental",
+    "versao": "1.47.1",
+    "titulo": "Aviso enquanto segura o botão",
     "novidades": [
-      "No treino, para concluir uma série ou rodada, marcar todas de uma vez, ir ao próximo exercício ou finalizar, agora é preciso segurar o botão por um instante. Um toque curto só mostra o aviso.",
-      "As séries seguintes ficam travadas até você concluir a anterior."
+      "No treino, enquanto você segura um botão, o texto muda para Concluindo, Avançando, Finalizando ou Marcando."
     ]
   }
 }

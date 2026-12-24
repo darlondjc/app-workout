@@ -15,6 +15,7 @@ const FOLGA = 12;
   host: {
     '[class.segurar]': 'appSegurar()',
     '[class.segurando]': 'segurando',
+    '[attr.data-segurando]': 'rotuloSegurando()',
     '(pointerdown)': 'apertou($event)',
     '(pointermove)': 'moveu($event)',
     '(pointerup)': 'soltou()',
@@ -25,6 +26,8 @@ const FOLGA = 12;
 })
 export class Segurar implements OnDestroy {
   readonly appSegurar = input(true, { transform: booleanAttribute });
+  /** Texto que cobre o do botão enquanto o dedo está nele ("Concluindo…"), sem mudar o tamanho. */
+  readonly rotuloSegurando = input('Confirmando…');
   readonly segurado = output<void>();
 
   private readonly toast = inject(ToastService);

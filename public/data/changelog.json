@@ -1,5 +1,13 @@
 [
   {
+    "versao": "1.47.1",
+    "data": "2026-12-24",
+    "titulo": "Aviso enquanto segura o botão",
+    "itens": [
+      "No treino, enquanto você segura um botão, o texto muda para Concluindo, Avançando, Finalizando ou Marcando."
+    ]
+  },
+  {
     "versao": "1.47.0",
     "data": "2026-12-24",
     "titulo": "Treino protegido contra toque acidental",

@@ -46,6 +46,16 @@ describe('Segurar', () => {
     expect(aviso).toHaveBeenCalled();
   });
 
+  it('enquanto segura, leva o rótulo de andamento', () => {
+    const { f, b, ponteiro } = montar();
+    ponteiro('pointerdown');
+    f.detectChanges();
+    expect(b.classList).toContain('segurando');
+    expect(b.getAttribute('data-segurando')).toBe('Confirmando…');
+    ponteiro('pointercancel');
+    expect(b.classList).not.toContain('segurando');
+  });
+
   it('arrastar o dedo cancela', () => {
     const { alvo, ponteiro } = montar();
     ponteiro('pointerdown');
