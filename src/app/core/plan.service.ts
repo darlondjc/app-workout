@@ -689,7 +689,7 @@ export class PlanService {
 
   /**
    * Inclui no histórico um treino da ficha feito em outro dia (pelo calendário), com as séries da própria ficha como
-   * realizadas. Não mexe no treino em andamento nem nas cargas da ficha. Devolve o id da sessão, ou '' se a ficha não existe.
+   * realizadas. Não mexe nas cargas da ficha. Incluído hoje, encerra o andamento da mesma ficha. Devolve o id da sessão, ou '' se a ficha não existe.
    */
   registrarSessaoPassada(fichaId: string, data: string): string {
     const ficha = this.get(fichaId);

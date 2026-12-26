@@ -100,6 +100,17 @@ export class Sincronizador {
     this.enviarSessoes();
   }
 
+  /**
+   * Envia já a mudança do documento principal que esperava o atraso (o app vai para o fundo). As sessões não
+   * entram: vão na hora, e antes do primeiro contato reenviar tudo passaria por cima do que está na nuvem.
+   */
+  enviarPendente(): void {
+    if (this.parado || !this.timer) return;
+    clearTimeout(this.timer);
+    this.timer = undefined;
+    void this.enviarEstado();
+  }
+
   /** Avisa que o estado local mudou. */
   estadoMudou(): void {
     if (this.parado || this.primeiroEstado) return;
