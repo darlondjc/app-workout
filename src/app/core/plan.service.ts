@@ -582,13 +582,17 @@ export class PlanService {
   andamento(fichaId: string, fn: (a: EmAndamento) => EmAndamento): void {
     this.emAndamento.update((atual) => {
       const base: EmAndamento =
-        atual && atual.fichaId === fichaId ? atual : { fichaId, indice: 0, series: {}, iniciadoEm: Date.now() };
+        atual && atual.fichaId === fichaId ? atual : { id: crypto.randomUUID(), fichaId, indice: 0, series: {}, iniciadoEm: Date.now() };
       return fn(base);
     });
   }
 
-  /** Há um treino desta ficha concluído depois que este andamento começou (e não é um incluído em dia anterior). */
+  /**
+   * O treino deste andamento já está no histórico (ou foi concluído e depois apagado). Andamento começado antes de ter id
+   * vale por um treino da mesma ficha concluído depois do começo dele, que não seja um incluído em dia anterior.
+   */
   private jaConcluido(em: EmAndamento): boolean {
+    if (em.id) return !!this.excluidas()[em.id] || this.historico().some((s) => s.id === em.id);
     const inicio = dataLocal(new Date(em.iniciadoEm));
     return this.historico().some((s) => s.fichaId === em.fichaId && (s.concluidaEm ?? 0) > em.iniciadoEm && s.data >= inicio);
   }
@@ -609,9 +613,9 @@ export class PlanService {
    */
   registrarSessao(fichaId: string, registros: RegistroExercicio[] = [], temFoto = false): string {
     const ficha = this.get(fichaId);
-    const id = crypto.randomUUID();
     const agora = Date.now();
     const andamento = this.emAndamento();
+    const id = (andamento?.fichaId === fichaId && andamento.id) || crypto.randomUUID();
     // Sem treino em andamento desta ficha não há horário de início, e a duração fica sem registro.
     const duracaoMin = andamento && andamento.fichaId === fichaId ? duracaoDoTreino(andamento.iniciadoEm, agora, registros) : null;
     const nota = andamento && andamento.fichaId === fichaId ? limparNota(andamento.nota, NOTA_TREINO_MAX) : undefined;
@@ -689,7 +693,7 @@ export class PlanService {
 
   /**
    * Inclui no histórico um treino da ficha feito em outro dia (pelo calendário), com as séries da própria ficha como
-   * realizadas. Não mexe nas cargas da ficha. Incluído hoje, encerra o andamento da mesma ficha. Devolve o id da sessão, ou '' se a ficha não existe.
+   * realizadas. Não mexe no treino em andamento nem nas cargas da ficha. Devolve o id da sessão, ou '' se a ficha não existe.
    */
   registrarSessaoPassada(fichaId: string, data: string): string {
     const ficha = this.get(fichaId);

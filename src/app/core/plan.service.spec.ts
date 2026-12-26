@@ -97,14 +97,19 @@ describe('PlanService: andamento de treino já concluído', () => {
     plans.andamento(id, (a) => ({ ...a, iniciadoEm: Date.now() - 60_000 }));
     TestBed.tick();
     const antigo = plans.emAndamento()!;
-    plans.registrarSessao(id);
+    expect(plans.registrarSessao(id)).toBe(antigo.id!);
     TestBed.tick();
 
     plans.aplicarEstadoNuvem({ ...plans.estadoNuvem(), emAndamento: antigo }, true);
     TestBed.tick();
     expect(plans.emAndamento()).toBeNull();
 
-    plans.andamento(id, (a) => ({ ...a, iniciadoEm: Date.now() + 1 }));
+    // Guardado antes de o andamento ter id: vale o horário.
+    plans.aplicarEstadoNuvem({ ...plans.estadoNuvem(), emAndamento: { ...antigo, id: undefined } }, true);
+    TestBed.tick();
+    expect(plans.emAndamento()).toBeNull();
+
+    plans.andamento(id, (a) => ({ ...a, iniciadoEm: Date.now() - 60_000 }));
     TestBed.tick();
     expect(plans.emAndamento()).not.toBeNull();
   });

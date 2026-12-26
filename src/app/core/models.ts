@@ -143,6 +143,8 @@ export interface SerieEmAndamento {
 
 /** Treino começado e ainda não finalizado: permite retomar de onde parou. */
 export interface EmAndamento {
+  /** Nasce com o treino e vira o id da sessão ao concluir: um andamento com id já no histórico é sobra. */
+  id?: string;
   fichaId: string;
   indice: number;
   /** Séries por posição do exercício na ficha. */
