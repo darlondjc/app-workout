@@ -38,10 +38,11 @@
     }
   ],
   "appData": {
-    "versao": "1.47.2",
-    "titulo": "Ícones nos avisos",
+    "versao": "1.47.3",
+    "titulo": "Treino concluído não volta, e calendário arrumado",
     "novidades": [
-      "Os avisos agora mostram um ícone conforme o tipo: confirmação, informação ou erro."
+      "Ao reabrir o app, um treino já concluído não aparece mais para continuar.",
+      "No calendário, o botão Incluir treino agora fica abaixo dos treinos do dia, sem cobrir o texto."
     ]
   }
 }

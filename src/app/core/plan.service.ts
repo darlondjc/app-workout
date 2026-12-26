@@ -194,6 +194,11 @@ export class PlanService {
     effect(() => gravar(CHAVE_HISTORICO, this.historico()));
     effect(() => gravar(CHAVE_EXCLUIDAS, this.excluidas()));
     effect(() => gravar(CHAVE_ANDAMENTO, this.emAndamento()));
+    // Um andamento de treino já concluído pode voltar da nuvem (o app fechou antes de avisar que acabou): descarta.
+    effect(() => {
+      const em = this.emAndamento();
+      if (em && this.jaConcluido(em)) this.emAndamento.set(null);
+    });
   }
 
   /** Dia (yyyy-mm-dd) do último treino concluído de cada ficha. Atividades fora da ficha não contam. */
@@ -580,6 +585,12 @@ export class PlanService {
         atual && atual.fichaId === fichaId ? atual : { fichaId, indice: 0, series: {}, iniciadoEm: Date.now() };
       return fn(base);
     });
+  }
+
+  /** Há um treino desta ficha concluído depois que este andamento começou (e não é um incluído em dia anterior). */
+  private jaConcluido(em: EmAndamento): boolean {
+    const inicio = dataLocal(new Date(em.iniciadoEm));
+    return this.historico().some((s) => s.fichaId === em.fichaId && (s.concluidaEm ?? 0) > em.iniciadoEm && s.data >= inicio);
   }
 
   /** Já há um treino concluído hoje (pela data local do aparelho). */

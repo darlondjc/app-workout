@@ -1,5 +1,14 @@
 [
   {
+    "versao": "1.47.3",
+    "data": "2026-12-26",
+    "titulo": "Treino concluído não volta, e calendário arrumado",
+    "itens": [
+      "Ao reabrir o app, um treino já concluído não aparece mais para continuar.",
+      "No calendário, o botão Incluir treino agora fica abaixo dos treinos do dia, sem cobrir o texto."
+    ]
+  },
+  {
     "versao": "1.47.2",
     "data": "2026-12-24",
     "titulo": "Ícones nos avisos",

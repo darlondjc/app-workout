@@ -112,11 +112,6 @@ function lerDispensadas(): string[] {
         @if (selecionado(); as iso) {
           <div class="dia-detalhe" aria-live="polite">
             <h3 class="rot">{{ tituloDia(iso) }}</h3>
-            @if (editavel() && iso <= hojeISO) {
-              <button type="button" class="btn btn--tracejado incluir" aria-haspopup="dialog" (click)="incluindo.set('escolha')">
-                <app-icon name="plus" [size]="18" [stroke]="2.4" /> Incluir treino
-              </button>
-            }
             @for (s of sessoesDoDia(); track s.chave) {
               <div class="sessao">
                 <strong>{{ s.fichaNome || 'Treino' }}</strong>
@@ -128,6 +123,11 @@ function lerDispensadas(): string[] {
             }
             @if (!sessoesDoDia().length) {
               <p class="apoio sem-treino">Sem treino neste dia.</p>
+            }
+            @if (editavel() && iso <= hojeISO) {
+              <button type="button" class="btn btn--tracejado incluir" aria-haspopup="dialog" (click)="incluindo.set('escolha')">
+                <app-icon name="plus" [size]="18" [stroke]="2.4" /> Incluir treino
+              </button>
             }
           </div>
         }
@@ -333,9 +333,8 @@ function lerDispensadas(): string[] {
     .resumo-sem dd { margin: 2px 0 0; font-size: 15px; font-weight: 700; color: var(--ink); }
     .recordes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
     .recordes li { display: flex; justify-content: space-between; gap: 12px; }
-    .dia-detalhe { position: relative; }
     .sem-treino { margin: 0; }
-    .incluir { position: absolute; top: 8px; right: 0; min-height: 40px; padding: 0 14px; border-radius: 12px; font-size: 14px; gap: 6px; }
+    .incluir { min-height: 48px; margin-top: 4px; font-size: 15px; }
     .escolhas { display: flex; flex-direction: column; gap: 8px; }
     .escolhas__titulo { margin: 10px 0 0; }
     .opcao { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 14px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; text-align: left; }
