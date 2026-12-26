@@ -85,6 +85,36 @@ describe('PlanService.treinouHoje', () => {
   });
 });
 
+describe('PlanService: andamento de treino já concluído', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({});
+  });
+
+  it('descarta o andamento antigo que volta depois de concluído, e mantém um treino novo', () => {
+    const plans = TestBed.inject(PlanService);
+    const [{ id }] = plans.criarComItens([{ nome: 'A', itens: [item('supino', 60)] }]);
+    plans.andamento(id, (a) => ({ ...a, iniciadoEm: Date.now() - 60_000 }));
+    TestBed.tick();
+    const antigo = plans.emAndamento()!;
+    expect(plans.registrarSessao(id)).toBe(antigo.id!);
+    TestBed.tick();
+
+    plans.aplicarEstadoNuvem({ ...plans.estadoNuvem(), emAndamento: antigo }, true);
+    TestBed.tick();
+    expect(plans.emAndamento()).toBeNull();
+
+    // Guardado antes de o andamento ter id: vale o horário.
+    plans.aplicarEstadoNuvem({ ...plans.estadoNuvem(), emAndamento: { ...antigo, id: undefined } }, true);
+    TestBed.tick();
+    expect(plans.emAndamento()).toBeNull();
+
+    plans.andamento(id, (a) => ({ ...a, iniciadoEm: Date.now() - 60_000 }));
+    TestBed.tick();
+    expect(plans.emAndamento()).not.toBeNull();
+  });
+});
+
 describe('PlanService: ficha em rascunho', () => {
   let plans: PlanService;
 

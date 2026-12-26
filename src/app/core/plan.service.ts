@@ -194,6 +194,11 @@ export class PlanService {
     effect(() => gravar(CHAVE_HISTORICO, this.historico()));
     effect(() => gravar(CHAVE_EXCLUIDAS, this.excluidas()));
     effect(() => gravar(CHAVE_ANDAMENTO, this.emAndamento()));
+    // Um andamento de treino já concluído pode voltar da nuvem (o app fechou antes de avisar que acabou): descarta.
+    effect(() => {
+      const em = this.emAndamento();
+      if (em && this.jaConcluido(em)) this.emAndamento.set(null);
+    });
   }
 
   /** Dia (yyyy-mm-dd) do último treino concluído de cada ficha. Atividades fora da ficha não contam. */
@@ -577,9 +582,19 @@ export class PlanService {
   andamento(fichaId: string, fn: (a: EmAndamento) => EmAndamento): void {
     this.emAndamento.update((atual) => {
       const base: EmAndamento =
-        atual && atual.fichaId === fichaId ? atual : { fichaId, indice: 0, series: {}, iniciadoEm: Date.now() };
+        atual && atual.fichaId === fichaId ? atual : { id: crypto.randomUUID(), fichaId, indice: 0, series: {}, iniciadoEm: Date.now() };
       return fn(base);
     });
+  }
+
+  /**
+   * O treino deste andamento já está no histórico (ou foi concluído e depois apagado). Andamento começado antes de ter id
+   * vale por um treino da mesma ficha concluído depois do começo dele, que não seja um incluído em dia anterior.
+   */
+  private jaConcluido(em: EmAndamento): boolean {
+    if (em.id) return !!this.excluidas()[em.id] || this.historico().some((s) => s.id === em.id);
+    const inicio = dataLocal(new Date(em.iniciadoEm));
+    return this.historico().some((s) => s.fichaId === em.fichaId && (s.concluidaEm ?? 0) > em.iniciadoEm && s.data >= inicio);
   }
 
   /** Já há um treino concluído hoje (pela data local do aparelho). */
@@ -598,9 +613,9 @@ export class PlanService {
    */
   registrarSessao(fichaId: string, registros: RegistroExercicio[] = [], temFoto = false): string {
     const ficha = this.get(fichaId);
-    const id = crypto.randomUUID();
     const agora = Date.now();
     const andamento = this.emAndamento();
+    const id = (andamento?.fichaId === fichaId && andamento.id) || crypto.randomUUID();
     // Sem treino em andamento desta ficha não há horário de início, e a duração fica sem registro.
     const duracaoMin = andamento && andamento.fichaId === fichaId ? duracaoDoTreino(andamento.iniciadoEm, agora, registros) : null;
     const nota = andamento && andamento.fichaId === fichaId ? limparNota(andamento.nota, NOTA_TREINO_MAX) : undefined;

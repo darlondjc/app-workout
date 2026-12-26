@@ -125,6 +125,13 @@ describe('Sincronizador', () => {
     expect(status).toEqual(['conectando']);
   });
 
+  it('antes do primeiro contato, ir para o fundo não reenvia as sessões', () => {
+    alvo.sessoes = [sessao('s1')];
+    sinc.iniciar();
+    sinc.enviarPendente();
+    expect(nuvem.sessoesGravadas).toEqual([]);
+  });
+
   describe('primeiro contato', () => {
     it('sem documento na nuvem, envia o estado do aparelho', async () => {
       alvo.estado = estadoCom('a');
@@ -179,6 +186,14 @@ describe('Sincronizador', () => {
     it('aplica a mudança vinda de outro aparelho, sem mesclar', () => {
       nuvem.receberEstado({ estado: estadoCom('b'), atualizadoEm: 2, origem: 'outro-aparelho' });
       expect(alvo.aplicados).toEqual([{ estado: estadoCom('b'), mesclar: false }]);
+    });
+
+    it('envia já a mudança pendente quando o app vai para o fundo', () => {
+      const antes = nuvem.gravados.length;
+      alvo.estado = estadoCom('a');
+      sinc.estadoMudou();
+      sinc.enviarPendente();
+      expect(nuvem.gravados.length).toBe(antes + 1);
     });
 
     it('agrupa várias mudanças locais em uma gravação só', async () => {

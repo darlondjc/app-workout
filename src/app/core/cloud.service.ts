@@ -61,6 +61,10 @@ export class CloudService {
       this.plans.sessoesParaSincronizar();
       untracked(() => this.sinc?.sessoesMudaram());
     });
+    // Ao sair do app, envia já o que esperava o atraso: o iPhone congela a página e a mudança ficaria só no aparelho.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') this.sinc?.enviarPendente();
+    });
     // Quem já entrou antes retoma a sincronização logo após abrir o app.
     if (this.configurado && this.lembrado()) setTimeout(() => void this.iniciar(), 0);
   }
